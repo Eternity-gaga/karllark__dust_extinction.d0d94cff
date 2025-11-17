@@ -554,7 +554,7 @@ class F04(BaseExtRvModel):
 
 
 class VCG04(BaseExtRvModel):
-    r"""
+    """
     Valencic, Clayton, & Gordon (2004) Milky Way R(V) dependent model
 
     Parameters
@@ -596,13 +596,12 @@ class VCG04(BaseExtRvModel):
            ext_model = VCG04(Rv=cur_Rv)
            ax.plot(x,ext_model(x),label='R(V) = ' + str(cur_Rv))
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
-
     Rv_range = [2.0, 6.0]
     x_range = x_range_VCG04
 
@@ -642,22 +641,22 @@ class VCG04(BaseExtRvModel):
 
         # define the ranges
         nuv_indxs = np.where(np.logical_and(3.3 <= x, x <= 8.0))
-        fnuv_indxs = np.where(np.logical_and(5.9 <= x, x <= 8))
+        fnuv_indxs = np.where(np.logical_and(5.9 <= x, x <= 8.0))
 
         # NUV
         a[nuv_indxs] = (
-            1.808 - 0.215 * x[nuv_indxs] - 0.134 / ((x[nuv_indxs] - 4.558) ** 2 + 0.566)
+            1.894
+            - 0.373 * x[nuv_indxs]
+            - 0.0101 / ((x[nuv_indxs] - 4.57) ** 2 + 0.0384)
         )
         b[nuv_indxs] = (
-            -2.350
-            + 1.403 * x[nuv_indxs]
-            + 1.103 / ((x[nuv_indxs] - 4.587) ** 2 + 0.263)
+            -3.490 + 2.057 * x[nuv_indxs] + 0.706 / ((x[nuv_indxs] - 4.59) ** 2 + 0.169)
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.0077 * (y**2) - 0.0030 * (y**3)
-        b[fnuv_indxs] += 0.2060 * (y**2) + 0.0550 * (y**3)
+        a[fnuv_indxs] += -0.110 * (y**2) - 0.0100 * (y**3)
+        b[fnuv_indxs] += 0.531 * (y**2) + 0.0544 * (y**3)
 
         # return A(x)/A(V)
         return a + b / Rv
@@ -1399,6 +1398,51 @@ class G23(BaseExtRvModel):
     Rv_range = [2.3, 5.6]
     x_range = x_range_G23
 
+    @staticmethod
+    def nirmir_intercept(x, params):
+        """
+        Functional form for the NIR/MIR intercept term.
+        Based on modifying the G21 shape model to have two power laws instead
+        of one with a break wavelength.
+
+        Parameters
+        ----------
+        x: float
+           expects x in wavenumbers [1/micron]
+        params: floats
+           paramters of function
+
+        Returns
+        -------
+        axav: np array (float)
+            A(x)/A(V) extinction curve [mag]
+        """
+        wave = 1 / x
+
+        # fmt: off
+        (scale, alpha, alpha2, swave, swidth,
+            sil1_amp, sil1_center, sil1_fwhm, sil1_asym,
+            sil2_amp, sil2_center, sil2_fwhm, sil2_asym) = params
+        # fmt: on
+
+        # broken powerlaw with a smooth transition
+        axav_pow1 = scale * (wave ** (-1.0 * alpha))
+
+        norm_ratio = swave ** (-1.0 * alpha) / swave ** (-1.0 * alpha2)
+        axav_pow2 = scale * norm_ratio * (wave ** (-1.0 * alpha2))
+
+        # use smoothstep to smoothly transition between the two powerlaws
+        weights = _smoothstep(
+            wave, x_min=swave - swidth / 2, x_max=swave + swidth / 2, N=1
+        )
+        axav = axav_pow1 * (1.0 - weights) + axav_pow2 * weights
+
+        # silicate feature drudes
+        axav += _modified_drude(wave, sil1_amp, sil1_center, sil1_fwhm, sil1_asym)
+        axav += _modified_drude(wave, sil2_amp, sil2_center, sil2_fwhm, sil2_asym)
+
+        return axav
+
     def evaluate(self, in_x, Rv):
         """
         G23 function
@@ -1516,48 +1560,3 @@ class G23(BaseExtRvModel):
 
         # return A(x)/A(V)
         return self.a + self.b * (1 / Rv - 1 / 3.1)
-
-    @staticmethod
-    def nirmir_intercept(x, params):
-        """
-        Functional form for the NIR/MIR intercept term.
-        Based on modifying the G21 shape model to have two power laws instead
-        of one with a break wavelength.
-
-        Parameters
-        ----------
-        x: float
-           expects x in wavenumbers [1/micron]
-        params: floats
-           paramters of function
-
-        Returns
-        -------
-        axav: np array (float)
-            A(x)/A(V) extinction curve [mag]
-        """
-        wave = 1 / x
-
-        # fmt: off
-        (scale, alpha, alpha2, swave, swidth,
-            sil1_amp, sil1_center, sil1_fwhm, sil1_asym,
-            sil2_amp, sil2_center, sil2_fwhm, sil2_asym) = params
-        # fmt: on
-
-        # broken powerlaw with a smooth transition
-        axav_pow1 = scale * (wave ** (-1.0 * alpha))
-
-        norm_ratio = swave ** (-1.0 * alpha) / swave ** (-1.0 * alpha2)
-        axav_pow2 = scale * norm_ratio * (wave ** (-1.0 * alpha2))
-
-        # use smoothstep to smoothly transition between the two powerlaws
-        weights = _smoothstep(
-            wave, x_min=swave - swidth / 2, x_max=swave + swidth / 2, N=1
-        )
-        axav = axav_pow1 * (1.0 - weights) + axav_pow2 * weights
-
-        # silicate feature drudes
-        axav += _modified_drude(wave, sil1_amp, sil1_center, sil1_fwhm, sil1_asym)
-        axav += _modified_drude(wave, sil2_amp, sil2_center, sil2_fwhm, sil2_asym)
-
-        return axav
