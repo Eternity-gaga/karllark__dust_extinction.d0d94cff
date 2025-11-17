@@ -103,12 +103,8 @@ class BaseExtRvAfAModel(BaseExtModel):
     fA = Parameter(description="f_A = mixture coefficient of component A", default=1.0)
 
     def __init__(self, **kwargs):
-
-        super().__init__(**kwargs)
-
-        # set Rv so that extinguishing by Ebv works
-        # equation 11 in Gordon et al. (2016, ApJ, 826, 104)
-        self.Rv = 1.0 / (self.fA / self.RvA + (1 - self.fA) / 2.74)
+        """TODO: Implement this function"""
+        super(BaseExtRvAfAModel, self).__init__(**kwargs)
 
     @RvA.validator
     def RvA(self, value):
@@ -127,10 +123,7 @@ class BaseExtRvAfAModel(BaseExtModel):
         """
         if not (self.RvA_range[0] <= value <= self.RvA_range[1]):
             raise InputParameterError(
-                "parameter RvA must be between "
-                + str(self.RvA_range[0])
-                + " and "
-                + str(self.RvA_range[1])
+                "parameter RvA must be between " + str(self.RvA_range[0]) + " and " + str(self.RvA_range[1])
             )
 
     @fA.validator
