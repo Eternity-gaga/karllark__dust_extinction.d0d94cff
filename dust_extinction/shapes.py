@@ -863,20 +863,8 @@ class G21(Fittable1DModel):
 
     x_range = [1.0 / 40.0, 1.0]
 
-    def evaluate(
-        self,
-        in_x,
-        scale,
-        alpha,
-        sil1_amp,
-        sil1_center,
-        sil1_fwhm,
-        sil1_asym,
-        sil2_amp,
-        sil2_center,
-        sil2_fwhm,
-        sil2_asym,
-    ):
+    def evaluate(self, in_x, scale, alpha, sil1_amp, sil1_center, sil1_fwhm,
+        sil1_asym, sil2_amp, sil2_center, sil2_fwhm, sil2_asym):
         """
         G21 function
 
@@ -899,15 +887,19 @@ class G21(Fittable1DModel):
         x = _get_x_in_wavenumbers(in_x)
 
         # check that the wavenumbers are within the defined range
-        _test_valid_x_range(x, self.x_range, "G21")
+        _test_valid_x_range(x, self.x_range, self.__class__.__name__)
 
-        wave = 1 / x
+        # convert x to wavelength in microns
+        lam = 1.0 / x
 
-        # powerlaw
-        axav = scale * (wave ** (-1.0 * alpha))
+        # power law component
+        powerlaw = scale * (lam ** (-alpha))
 
-        # silicate feature drudes
-        axav += _modified_drude(wave, sil1_amp, sil1_center, sil1_fwhm, sil1_asym)
-        axav += _modified_drude(wave, sil2_amp, sil2_center, sil2_fwhm, sil2_asym)
+        # modified Drude profiles for the silicate features
+        sil1 = _modified_drude(lam, sil1_amp, sil1_center, sil1_fwhm, sil1_asym)
+        sil2 = _modified_drude(lam, sil2_amp, sil2_center, sil2_fwhm, sil2_asym)
+
+        # combine all components
+        axav = powerlaw + sil1 + sil2
 
         return axav
