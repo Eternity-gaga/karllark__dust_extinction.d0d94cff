@@ -505,10 +505,6 @@ class J13(BaseExtGrainModel):
         if modelname not in self.possnames.keys():
             raise InputParameterError("modelname not recognized")
         filename = self.possnames[modelname][0]
-        self.Rv = self.possnames[modelname][1]
-
-        # get the tabulated information
-        ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
             a = Table.read(
                 data_path / filename,
@@ -516,8 +512,6 @@ class J13(BaseExtGrainModel):
                 header_start=None,
                 format="ascii.basic",
             )
-
-        self.data_x = 1.0 / a["col1"].data
 
         # normalized by wavelength closest to V band
         sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
