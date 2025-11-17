@@ -975,7 +975,7 @@ class M14(BaseExtRvModel):
 
 
 class G16(BaseExtRvAfAModel):
-    r"""
+    """
     Gordon et al (2016) Milky Way, LMC, & SMC R(V) and f_A dependent model
 
     Mixture model between the F99 R(V) dependent model (component A)
@@ -1026,7 +1026,7 @@ class G16(BaseExtRvAfAModel):
            ext_model = G16(RvA=cur_Rv, fA=1.0)
            ax.plot(x,ext_model(x),label=r'$R_A(V) = ' + str(cur_Rv) + '$')
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best', title=r'$f_A = 1.0$')
@@ -1055,13 +1055,12 @@ class G16(BaseExtRvAfAModel):
            ext_model = G16(RvA=3.1, fA=cur_fA)
            ax.plot(x,ext_model(x),label=r'$f_A = ' + str(cur_fA) + '$')
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best', title=r'$R_A(V) = 3.1$')
         plt.show()
     """
-
     RvA_range = [2.0, 6.0]
     fA_range = [0.0, 1.0]
     x_range = x_range_G16
@@ -1089,30 +1088,25 @@ class G16(BaseExtRvAfAModel):
         ValueError
            Input x values outside of defined range
         """
+        # convert to wavenumbers (1/micron) if x input in units
+        # otherwise, assume x in appropriate wavenumber units
         x = _get_x_in_wavenumbers(in_x)
 
         # check that the wavenumbers are within the defined range
         _test_valid_x_range(x, x_range_G16, "G16")
 
-        # just in case someone calls evaluate explicitly
-        RvA = np.atleast_1d(RvA)
+        # create the component models
+        f99_model = F99(Rv=RvA)
+        g03_model = G03_SMCBar()
 
-        # ensure Rv is a single element, not numpy array
-        RvA = RvA[0]
+        # calculate the component curves
+        f99_curve = f99_model(x)
+        g03_curve = g03_model(x)
 
-        # get the A component extinction model
-        extA_model = F99(Rv=RvA)
-        alav_A = extA_model(x / u.micron)
+        # mix the two components
+        curve = fA * f99_curve + (1.0 - fA) * g03_curve
 
-        # get the B component extinction model
-        extB_model = G03_SMCBar()
-        alav_B = extB_model(x / u.micron)
-
-        # create the mixture model
-        alav = fA * alav_A + (1.0 - fA) * alav_B
-
-        # return A(x)/A(V)
-        return alav
+        return curve
 
 
 class F19(BaseExtRvModel):
