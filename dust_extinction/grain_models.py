@@ -282,7 +282,7 @@ class D03(BaseExtGrainModel):
 
 
 class ZDA04(BaseExtGrainModel):
-    r"""
+    """
     Zubko, Dwek, & Arendt (2004) Grain Models
 
     Parameters
@@ -323,7 +323,7 @@ class ZDA04(BaseExtGrainModel):
             ext_model = ZDA04(cmodel)
             ax.plot(lam,ext_model(x),label=cmodel)
 
-        ax.set_xlabel(r'$\lambda$ [$\mu m$]')
+        ax.set_xlabel(r'$\\lambda$ [$\\mu m$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.set_xscale('log')
@@ -332,12 +332,10 @@ class ZDA04(BaseExtGrainModel):
         ax.legend(loc='best')
         plt.show()
     """
+    x_range = [0.0001, 1000.0]
+    possnames = {'BARE-GR-S': ('zubko2004_bare-gr-s_alam_av.dat', 3.1)}
 
-    x_range = [1e-4, 1e3]
-
-    possnames = {"BARE-GR-S": ("zubko2004_bare-gr-s_alam_av.dat", 3.1)}
-
-    def __init__(self, modelname="BARE-GR-S", **kwargs):
+    def __init__(self, modelname='BARE-GR-S', **kwargs):
         if modelname not in self.possnames.keys():
             raise InputParameterError("modelname not recognized")
         filename = self.possnames[modelname][0]
@@ -348,15 +346,17 @@ class ZDA04(BaseExtGrainModel):
         with importlib_resources.as_file(ref) as data_path:
             a = Table.read(
                 data_path / filename,
+                data_start=1,
+                header_start=None,
                 format="ascii.basic",
             )
 
-        self.data_x = 1.0 / a["lam[um]"].data
+        self.data_x = 1.0 / a["col1"].data
 
         # normalized by wavelength closest to V band
         sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
 
-        self.data_axav = a["A_lam/A_V"].data / a["A_lam/A_V"].data[sindxs[0]]
+        self.data_axav = a["col2"].data / a["col2"].data[sindxs[0]]
 
         # accuracy of the data based on calculations
         self.data_tolerance = 1e-6
