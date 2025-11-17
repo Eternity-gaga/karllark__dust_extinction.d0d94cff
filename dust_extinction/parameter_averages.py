@@ -122,16 +122,16 @@ class CCM89(BaseExtRvModel):
         a[ir_indxs] = 0.574 * y
         b[ir_indxs] = -0.527 * y
 
-        # NIR/optical
+        # Optical/NIR
         y = x[opt_indxs] - 1.82
         a[opt_indxs] = np.polyval(
-            (0.32999, -0.7753, 0.01979, 0.72085, -0.02427, -0.50447, 0.17699, 1), y
+            (0.32999, -0.77530, 0.01979, 0.72085, -0.02427, -0.50447, 0.17699, 1), y
         )
         b[opt_indxs] = np.polyval(
-            (-2.09002, 5.3026, -0.62251, -5.38434, 1.07233, 2.28305, 1.41338, 0), y
+            (-2.09002, 5.30260, -0.62251, -5.38434, 1.07233, 2.28305, 1.41338, 0), y
         )
 
-        # NUV
+        # UV
         a[nuv_indxs] = (
             1.752 - 0.316 * x[nuv_indxs] - 0.104 / ((x[nuv_indxs] - 4.67) ** 2 + 0.341)
         )
@@ -139,12 +139,12 @@ class CCM89(BaseExtRvModel):
             -3.09 + 1.825 * x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 2 + 0.263)
         )
 
-        # far-NUV
+        # Far-UV
         y = x[fnuv_indxs] - 5.9
         a[fnuv_indxs] += -0.04473 * (y**2) - 0.009779 * (y**3)
         b[fnuv_indxs] += 0.2130 * (y**2) + 0.1207 * (y**3)
 
-        # FUV
+        # Extreme-UV
         y = x[fuv_indxs] - 8.0
         a[fuv_indxs] = np.polyval((-0.070, 0.137, -0.628, -1.073), y)
         b[fuv_indxs] = np.polyval((0.374, -0.42, 4.257, 13.67), y)
