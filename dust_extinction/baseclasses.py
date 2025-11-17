@@ -48,10 +48,6 @@ class BaseExtModel(Model):
         if (Av is None) and (Ebv is None):
             raise InputParameterError("neither Av or Ebv passed, one required")
 
-        # if Av is not set and Ebv set, convert to Av
-        if Av is None:
-            Av = self.Rv * Ebv
-
         # return fractional extinction
         return np.power(10.0, -0.4 * axav * Av)
 
@@ -129,7 +125,6 @@ class BaseExtRvAfAModel(BaseExtModel):
             raise InputParameterError(
                 "parameter RvA must be between "
                 + str(self.RvA_range[0])
-                + " and "
                 + str(self.RvA_range[1])
             )
 
