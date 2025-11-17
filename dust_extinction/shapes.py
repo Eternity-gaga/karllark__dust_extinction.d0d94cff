@@ -160,10 +160,20 @@ def _modified_drude(x, scale, x_o, gamma_o, asym):
     asym : float
         asymmetry where a value of 0 results in a standard Drude profile
     """
-    gamma = 2.0 * gamma_o / (1.0 + np.exp(asym * (x - x_o)))
-    y = scale * ((gamma / x_o) ** 2) / ((x / x_o - x_o / x) ** 2 + (gamma / x_o) ** 2)
-
-    return y
+    # Calculate the standard Drude profile terms
+    x_ratio = x / x_o
+    inv_x_ratio = x_o / x
+    
+    # Modify the terms based on asymmetry
+    # When asym = 0, this reduces to standard Drude
+    term1 = x_ratio**(2 + asym)
+    term2 = inv_x_ratio**(2 - asym)
+    
+    # Calculate the modified denominator
+    denom = (term1 + term2 - 2) + (gamma_o/x_o)**2
+    
+    # Return the modified Drude profile
+    return scale * (gamma_o/x_o)**2 / denom
 
 
 class FM90(Fittable1DModel):
