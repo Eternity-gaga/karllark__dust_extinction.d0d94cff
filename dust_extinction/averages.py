@@ -572,7 +572,7 @@ class G03_LMCAvg(BaseExtModel):
 
 
 class G03_LMC2(BaseExtModel):
-    r"""
+    """
     Gordon et al (2003) LMC2 Average Extinction Curve
 
     Parameters
@@ -613,34 +613,21 @@ class G03_LMC2(BaseExtModel):
         ax.plot(ext_model.obsdata_x, ext_model.obsdata_axav, 'ko',
                 label='obsdata')
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
-
     x_range = [0.3, 10.0]
-
     Rv = 2.76
-
-    # fmt: off
-    obsdata_x = np.array(
-        [0.455, 0.606, 0.800, 1.818, 2.273, 2.703, 3.375, 3.625,
-         3.875, 4.125, 4.375, 4.625, 4.875, 5.125, 5.375, 5.625,
-         5.875, 6.125, 6.375, 6.625, 6.875, 7.125, 7.375, 7.625,
-         7.875, 8.125]
-    )
-    obsdata_axav = np.array(
-        [0.101, 0.150, 0.299, 1.000, 1.349, 1.665, 1.899, 2.067,
-         2.249, 2.447, 2.777, 2.922, 2.921, 2.812, 2.805, 2.863,
-         2.932, 3.060, 3.110, 3.299, 3.408, 3.515, 3.670, 3.862,
-         3.937, 4.055]
-    )
-    # fmt: on
-
-    # accuracy of the observed data based on published table
-    obsdata_tolerance = 6e-2
+    obsdata_x = np.array([0.455, 0.606, 0.8, 1.818, 2.273, 2.703, 3.375, 
+        3.625, 3.875, 4.125, 4.375, 4.625, 4.875, 5.125, 5.375, 5.625, 
+        5.875, 6.125, 6.375, 6.625, 6.875, 7.125, 7.375, 7.625, 7.875, 8.125])
+    obsdata_axav = np.array([0.101, 0.15, 0.299, 1.0, 1.349, 1.665, 1.899, 
+        2.067, 2.249, 2.447, 2.777, 2.922, 2.921, 2.812, 2.805, 2.863, 
+        2.932, 3.06, 3.11, 3.299, 3.408, 3.515, 3.67, 3.862, 3.937, 4.055])
+    obsdata_tolerance = 0.06
 
     def evaluate(self, in_x):
         """
@@ -664,17 +651,17 @@ class G03_LMC2(BaseExtModel):
         ValueError
            Input x values outside of defined range
         """
-        C1 = -1.475
-        C2 = 1.132
-        C3 = 1.463
-        C4 = 0.294
-        xo = 4.558
-        gamma = 0.945
+        C1 = -1.95
+        C2 = 1.19
+        C3 = 3.15
+        C4 = 0.35
+        xo = 4.60
+        gamma = 0.95
 
         optnir_axav_x = 1.0 / np.array([2.198, 1.65, 1.25, 0.55, 0.44, 0.37])
-        # value at 1.65 changed to provide smooth interpolation
+        # value at 2.198 changed to provide smooth interpolation
         # as noted in Gordon et al. (2016, ApJ, 826, 104) for SMCBar
-        optnir_axav_y = [0.101, 0.15, 0.299, 1.000, 1.349, 1.665]
+        optnir_axav_y = [0.101, 0.15, 0.299, 1.0, 1.349, 1.665]
 
         # return A(x)/A(V)
         return _curve_F99_method(
