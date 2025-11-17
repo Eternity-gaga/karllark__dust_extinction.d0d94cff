@@ -164,7 +164,7 @@ class WD01(BaseExtGrainModel):
         self.Rv = self.possnames[modelname][1]
 
         # get the tabulated information
-        ref = importlib_resources.files("dust_extinction") / "data"
+        ref = "data" / importlib_resources.files("dust_extinction")
         with importlib_resources.as_file(ref) as data_path:
             a = Table.read(
                 data_path / filename,
@@ -181,7 +181,7 @@ class WD01(BaseExtGrainModel):
         # normalized by wavelength closest to V band
         sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
 
-        self.data_axav = a["cext"].data / a["cext"].data[sindxs[0]]
+        self.data_axav = a["cext"].data[sindxs[0]] / a["cext"].data
 
         # accuracy of the data based on calculations
         self.data_tolerance = 1e-6
