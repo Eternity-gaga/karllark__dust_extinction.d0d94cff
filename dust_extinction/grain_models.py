@@ -354,7 +354,7 @@ class ZDA04(BaseExtGrainModel):
         self.data_x = 1.0 / a["lam[um]"].data
 
         # normalized by wavelength closest to V band
-        sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
+        sindxs = np.argsort(np.absolute(self.data_x - 0.55))
 
         self.data_axav = a["A_lam/A_V"].data / a["A_lam/A_V"].data[sindxs[0]]
 
@@ -419,8 +419,6 @@ class C11(BaseExtGrainModel):
     possnames = {"MWRV31": ("EXT_C11.RES.dat", 3.1)}
 
     def __init__(self, modelname="MWRV31", **kwargs):
-        if modelname not in self.possnames.keys():
-            raise InputParameterError("modelname not recognized")
         filename = self.possnames[modelname][0]
         self.Rv = self.possnames[modelname][1]
 
@@ -609,7 +607,7 @@ class HD23(BaseExtGrainModel):
 
 
 class Y24(BaseExtGrainModel):
-    r"""
+    """
     Ysard et al. (2024) Grain Model (aka THEMIS 2.0)
 
     Parameters
@@ -648,7 +646,7 @@ class Y24(BaseExtGrainModel):
         # define the extinction model
         ax.plot(lam,ext_model(x),label=ext_model.__class__.__name__)
 
-        ax.set_xlabel(r'$\lambda$ [$\mu m$]')
+        ax.set_xlabel(r'$\\lambda$ [$\\mu m$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.set_xscale('log')
@@ -657,12 +655,10 @@ class Y24(BaseExtGrainModel):
         ax.legend(loc='best')
         plt.show()
     """
+    x_range = [1.0 / 100000.0, 1.0 / 0.04]
+    possnames = {'MWRV31': ('THEMIS_2.0_EXT_2.RES.txt', 3.1)}
 
-    x_range = [1.0 / 1e5, 1.0 / 4e-2]
-
-    possnames = {"MWRV31": ("THEMIS_2.0_EXT_2.RES.txt", 3.1)}
-
-    def __init__(self, modelname="MWRV31", **kwargs):
+    def __init__(self, modelname='MWRV31', **kwargs):
         if modelname not in self.possnames.keys():
             raise InputParameterError("modelname not recognized")
         filename = self.possnames[modelname][0]
@@ -677,12 +673,13 @@ class Y24(BaseExtGrainModel):
                 header_start=None,
                 format="ascii.basic",
             )
-        self.data_x = 1.0 / a["col1"]
+
+        self.data_x = 1.0 / a["col1"].data
 
         # normalized by wavelength closest to V band
         sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
 
-        self.data_axav = a["col8"].data / a["col8"].data[sindxs[0]]
+        self.data_axav = a["col10"].data / a["col10"].data[sindxs[0]]
 
         # accuracy of the data based on calculations
         self.data_tolerance = 1e-6
