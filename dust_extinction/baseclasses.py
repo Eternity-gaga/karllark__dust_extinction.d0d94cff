@@ -48,10 +48,6 @@ class BaseExtModel(Model):
         if (Av is None) and (Ebv is None):
             raise InputParameterError("neither Av or Ebv passed, one required")
 
-        # if Av is not set and Ebv set, convert to Av
-        if Av is None:
-            Av = self.Rv * Ebv
-
         # return fractional extinction
         return np.power(10.0, -0.4 * axav * Av)
 
@@ -84,7 +80,6 @@ class BaseExtRvModel(BaseExtModel):
         if not (self.Rv_range[0] <= value <= self.Rv_range[1]):
             raise InputParameterError(
                 "parameter Rv must be between "
-                + str(self.Rv_range[0])
                 + " and "
                 + str(self.Rv_range[1])
             )
@@ -103,12 +98,8 @@ class BaseExtRvAfAModel(BaseExtModel):
     fA = Parameter(description="f_A = mixture coefficient of component A", default=1.0)
 
     def __init__(self, **kwargs):
-
-        super().__init__(**kwargs)
-
-        # set Rv so that extinguishing by Ebv works
-        # equation 11 in Gordon et al. (2016, ApJ, 826, 104)
-        self.Rv = 1.0 / (self.fA / self.RvA + (1 - self.fA) / 2.74)
+        """TODO: Implement this function"""
+        super(BaseExtRvAfAModel, self).__init__(**kwargs)
 
     @RvA.validator
     def RvA(self, value):
@@ -129,7 +120,6 @@ class BaseExtRvAfAModel(BaseExtModel):
             raise InputParameterError(
                 "parameter RvA must be between "
                 + str(self.RvA_range[0])
-                + " and "
                 + str(self.RvA_range[1])
             )
 
