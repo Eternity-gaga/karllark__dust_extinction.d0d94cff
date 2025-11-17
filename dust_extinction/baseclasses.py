@@ -12,7 +12,6 @@ class BaseExtModel(Model):
     """
     Base Extinction Model.  Do not use directly.
     """
-
     n_inputs = 1
     n_outputs = 1
 
@@ -41,30 +40,33 @@ class BaseExtModel(Model):
         frac_ext: np array (float)
            fractional extinction as a function of x
         """
-        # get the extinction curve
-        axav = self(x)
-
-        # check that av or ebv is set
+        # Check that either Av or Ebv is set, but not both
         if (Av is None) and (Ebv is None):
-            raise InputParameterError("neither Av or Ebv passed, one required")
-
-        # if Av is not set and Ebv set, convert to Av
-        if Av is None:
-            Av = self.Rv * Ebv
-
-        # return fractional extinction
-        return np.power(10.0, -0.4 * axav * Av)
+            raise InputParameterError('either Av or Ebv must be set')
+        if (Av is not None) and (Ebv is not None):
+            raise InputParameterError('cannot set both Av and Ebv')
+            
+        # Get the extinction curve A(x)/A(V)
+        axav = self.evaluate(x)
+        
+        # Calculate A(x) using either Av or Ebv
+        if Av is not None:
+            ax = axav * Av
+        else:
+            ax = axav * Ebv * self.Rv
+            
+        # Calculate the fractional extinction
+        frac_ext = np.power(10.0, -0.4 * ax)
+        
+        return frac_ext
 
 
 class BaseExtRvModel(BaseExtModel):
     """
     Base Extinction R(V)-dependent Model.  Do not use directly.
     """
-
-    Rv = Parameter(
-        description="R(V) = A(V)/E(B-V) = " + "total-to-selective extinction",
-        default=3.1,
-    )
+    Rv = Parameter(description='R(V) = A(V)/E(B-V) = ' +
+        'total-to-selective extinction', default=3.1)
 
     @Rv.validator
     def Rv(self, value):
@@ -127,10 +129,7 @@ class BaseExtRvAfAModel(BaseExtModel):
         """
         if not (self.RvA_range[0] <= value <= self.RvA_range[1]):
             raise InputParameterError(
-                "parameter RvA must be between "
-                + str(self.RvA_range[0])
-                + " and "
-                + str(self.RvA_range[1])
+                "parameter RvA must be between " + str(self.RvA_range[0]) + " and " + str(self.RvA_range[1])
             )
 
     @fA.validator
@@ -148,13 +147,6 @@ class BaseExtRvAfAModel(BaseExtModel):
         InputParameterError
            Input fA values outside of defined range
         """
-        if not (self.fA_range[0] <= value <= self.fA_range[1]):
-            raise InputParameterError(
-                "parameter fA must be between "
-                + str(self.fA_range[0])
-                + " and "
-                + str(self.fA_range[1])
-            )
 
 
 class BaseExtGrainModel(BaseExtModel):

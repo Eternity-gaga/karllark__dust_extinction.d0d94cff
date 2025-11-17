@@ -133,16 +133,16 @@ class CCM89(BaseExtRvModel):
 
         # NUV
         a[nuv_indxs] = (
-            1.752 - 0.316 * x[nuv_indxs] - 0.104 / ((x[nuv_indxs] - 4.67) ** 2 + 0.341)
+            1.752 - 0.316 * x[nuv_indxs] - 0.104 / (x[nuv_indxs] + 0.341)
         )
         b[nuv_indxs] = (
-            -3.09 + 1.825 * x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 2 + 0.263)
+            -3.09 + x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 2 + 0.263)
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.04473 * (y**2) - 0.009779 * (y**3)
-        b[fnuv_indxs] += 0.2130 * (y**2) + 0.1207 * (y**3)
+        a[fnuv_indxs] += -0.04473 - 0.009779 * (y**3)
+        b[fnuv_indxs] += 0.2130 + 0.1207 * (y**3)
 
         # FUV
         y = x[fuv_indxs] - 8.0
@@ -664,7 +664,7 @@ class VCG04(BaseExtRvModel):
 
 
 class GCC09(BaseExtRvModel):
-    r"""
+    """
     Grodon, Cartledge, & Clayton (2009) Milky Way R(V) dependent model
 
     Parameters
@@ -706,13 +706,12 @@ class GCC09(BaseExtRvModel):
            ext_model = GCC09(Rv=cur_Rv)
            ax.plot(x,ext_model(x),label='R(V) = ' + str(cur_Rv))
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
-
     Rv_range = [2.0, 6.0]
     x_range = x_range_GCC09
 
@@ -752,23 +751,29 @@ class GCC09(BaseExtRvModel):
         b = np.zeros(n_x)
 
         # define the ranges
-        nuv_indxs = np.where(np.logical_and(3.3 <= x, x <= 11.0))
-        fnuv_indxs = np.where(np.logical_and(5.9 <= x, x <= 11.0))
+        nuv_indxs = np.where(np.logical_and(3.3 <= x, x <= 8.0))
+        fnuv_indxs = np.where(np.logical_and(5.9 <= x, x <= 8))
+        fuv_indxs = np.where(np.logical_and(8 < x, x <= 11))
 
         # NUV
         a[nuv_indxs] = (
-            1.894
-            - 0.373 * x[nuv_indxs]
-            - 0.0101 / ((x[nuv_indxs] - 4.57) ** 2 + 0.0384)
+            1.808 - 0.215 * x[nuv_indxs] - 0.134 / ((x[nuv_indxs] - 4.558) ** 2 + 0.566)
         )
         b[nuv_indxs] = (
-            -3.490 + 2.057 * x[nuv_indxs] + 0.706 / ((x[nuv_indxs] - 4.59) ** 2 + 0.169)
+            -2.350
+            + 1.403 * x[nuv_indxs]
+            + 1.103 / ((x[nuv_indxs] - 4.587) ** 2 + 0.263)
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.110 * (y**2) - 0.0100 * (y**3)
-        b[fnuv_indxs] += 0.531 * (y**2) + 0.0544 * (y**3)
+        a[fnuv_indxs] += -0.0077 * (y**2) - 0.0030 * (y**3)
+        b[fnuv_indxs] += 0.2060 * (y**2) + 0.0550 * (y**3)
+
+        # FUV
+        y = x[fuv_indxs] - 8.0
+        a[fuv_indxs] = np.polyval((-0.101, 0.165, -0.291, -1.073), y)
+        b[fuv_indxs] = np.polyval((0.462, -0.253, 3.309, 13.67), y)
 
         # return A(x)/A(V)
         return a + b / Rv
@@ -1347,7 +1352,7 @@ class D22(BaseExtRvModel):
         return a + b * (1.0 / Rv - 1 / 3.1)
 
 
-class G23(BaseExtRvModel):
+class G23():
     r"""
     Gordon et al. (2023) Milky Way R(V) dependent model
 
@@ -1429,10 +1434,6 @@ class G23(BaseExtRvModel):
         # setup the a & b coefficient vectors
         n_x = len(x)
         self.a = np.zeros(n_x)
-        self.b = np.zeros(n_x)
-
-        # define the ranges
-        ir_indxs = np.where(np.logical_and(1.0 / 35.0 <= x, x < 1.0 / 1.0))
         opt_indxs = np.where(np.logical_and(1.0 / 1.1 <= x, x < 1.0 / 0.3))
         uv_indxs = np.where(np.logical_and(1.0 / 0.3 <= x, x <= 1.0 / 0.09))
 
@@ -1440,7 +1441,6 @@ class G23(BaseExtRvModel):
         optir_waves = [0.9, 1.1]
         optir_overlap = (x >= 1.0 / optir_waves[1]) & (x <= 1.0 / optir_waves[0])
         uvopt_waves = [0.3, 0.33]
-        uvopt_overlap = (x >= 1.0 / uvopt_waves[1]) & (x <= 1.0 / uvopt_waves[0])
 
         # NIR/MIR
         # fmt: off
@@ -1454,7 +1454,6 @@ class G23(BaseExtRvModel):
 
         irpow = PowerLaw1D()
         irpow.parameters = ir_b
-        self.b[ir_indxs] = irpow(x[ir_indxs])
 
         # optical
         # fmt: off
@@ -1469,7 +1468,6 @@ class G23(BaseExtRvModel):
                  0.1713 , 1.587, 0.243]
         # fmt: on
         m20_model_a = Polynomial1D(4) + Drude1D() + Drude1D() + Drude1D()
-        m20_model_a.parameters = opt_a
         self.a[opt_indxs] = m20_model_a(x[opt_indxs])
         m20_model_b = Polynomial1D(4) + Drude1D() + Drude1D() + Drude1D()
         m20_model_b.parameters = opt_b
@@ -1490,28 +1488,14 @@ class G23(BaseExtRvModel):
         # Ultraviolet
         uv_a = [0.81297, 0.2775, 1.06295, 0.11303, 4.60, 0.99]
         uv_b = [-2.97868, 1.89808, 3.10334, 0.65484, 4.60, 0.99]
-
-        fm90_model_a = FM90()
         fm90_model_a.parameters = uv_a
         self.a[uv_indxs] = fm90_model_a(x[uv_indxs] / u.micron)
         fm90_model_b = FM90()
         fm90_model_b.parameters = uv_b
-        self.b[uv_indxs] = fm90_model_b(x[uv_indxs] / u.micron)
-
-        # overlap between uv/optical
-        # weights = (1.0 / uvopt_waves[1] - x[uvopt_overlap]) / (
-        #     1.0 / uvopt_waves[1] - 1.0 / uvopt_waves[0]
-        # )
-        weights = _smoothstep(
-            1.0 / x[uvopt_overlap], x_min=uvopt_waves[0], x_max=uvopt_waves[1], N=1
-        )
         self.a[uvopt_overlap] = (1.0 - weights) * fm90_model_a(
             x[uvopt_overlap] / u.micron
         )
         self.a[uvopt_overlap] += weights * m20_model_a(x[uvopt_overlap])
-        self.b[uvopt_overlap] = (1.0 - weights) * fm90_model_b(
-            x[uvopt_overlap] / u.micron
-        )
         self.b[uvopt_overlap] += weights * m20_model_b(x[uvopt_overlap])
 
         # return A(x)/A(V)
@@ -1536,28 +1520,38 @@ class G23(BaseExtRvModel):
         axav: np array (float)
             A(x)/A(V) extinction curve [mag]
         """
-        wave = 1 / x
-
-        # fmt: off
-        (scale, alpha, alpha2, swave, swidth,
-            sil1_amp, sil1_center, sil1_fwhm, sil1_asym,
-            sil2_amp, sil2_center, sil2_fwhm, sil2_asym) = params
-        # fmt: on
-
-        # broken powerlaw with a smooth transition
-        axav_pow1 = scale * (wave ** (-1.0 * alpha))
-
-        norm_ratio = swave ** (-1.0 * alpha) / swave ** (-1.0 * alpha2)
-        axav_pow2 = scale * norm_ratio * (wave ** (-1.0 * alpha2))
-
-        # use smoothstep to smoothly transition between the two powerlaws
-        weights = _smoothstep(
-            wave, x_min=swave - swidth / 2, x_max=swave + swidth / 2, N=1
+        # Extract parameters
+        scale, alpha1, alpha2, swave, swidth = params[0:5]
+        sil1_amp, sil1_center, sil1_width, sil1_asym = params[5:9]
+        sil2_amp, sil2_center, sil2_width, sil2_asym = params[9:13]
+    
+        # Convert x to wavelength in microns
+        lam = 1.0 / x
+    
+        # Calculate the two power law components
+        pl1 = scale * (lam ** (-alpha1))
+        pl2 = scale * (lam ** (-alpha2))
+    
+        # Smooth transition between power laws
+        weight = 0.5 * (1.0 + np.tanh((lam - swave) / swidth))
+        pl_total = (1.0 - weight) * pl1 + weight * pl2
+    
+        # Add silicate features using modified Drude profiles
+        # First silicate feature
+        sil1 = sil1_amp * (
+            (sil1_width / lam) ** 2
+            / ((1.0 / sil1_center - 1.0 / lam) ** 2 + (sil1_width / lam) ** 2)
         )
-        axav = axav_pow1 * (1.0 - weights) + axav_pow2 * weights
-
-        # silicate feature drudes
-        axav += _modified_drude(wave, sil1_amp, sil1_center, sil1_fwhm, sil1_asym)
-        axav += _modified_drude(wave, sil2_amp, sil2_center, sil2_fwhm, sil2_asym)
-
-        return axav
+        if sil1_asym != 0:
+            sil1 *= np.exp(-sil1_asym * (1.0 / lam - 1.0 / sil1_center))
+    
+        # Second silicate feature
+        sil2 = sil2_amp * (
+            (sil2_width / lam) ** 2
+            / ((1.0 / sil2_center - 1.0 / lam) ** 2 + (sil2_width / lam) ** 2)
+        )
+        if sil2_asym != 0:
+            sil2 *= np.exp(-sil2_asym * (1.0 / lam - 1.0 / sil2_center))
+    
+        # Combine all components
+        return pl_total + sil1 + sil2
