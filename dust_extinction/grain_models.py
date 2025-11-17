@@ -190,7 +190,7 @@ class WD01(BaseExtGrainModel):
 
 
 class D03(BaseExtGrainModel):
-    r"""
+    """
     Draine (2003) Grain Models
 
     Parameters
@@ -231,7 +231,7 @@ class D03(BaseExtGrainModel):
             ext_model = D03(cmodel)
             ax.plot(lam,ext_model(x),label=cmodel)
 
-        ax.set_xlabel(r'$\lambda$ [$\mu m$]')
+        ax.set_xlabel(r'$\\lambda$ [$\\mu m$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.set_xscale('log')
@@ -240,16 +240,12 @@ class D03(BaseExtGrainModel):
         ax.legend(loc='best')
         plt.show()
     """
+    x_range = [0.0001, 10000.0]
+    possnames = {'MWRV31': ('kext_albedo_WD_MW_3.1_60_D03.dat', 3.1),
+        'MWRV40': ('kext_albedo_WD_MW_4.0A_40_D03.dat', 4.0), 'MWRV55': (
+        'kext_albedo_WD_MW_5.5A_30_D03.dat', 5.5)}
 
-    x_range = [1e-4, 1e4]
-
-    possnames = {
-        "MWRV31": ("kext_albedo_WD_MW_3.1_60_D03.dat", 3.1),
-        "MWRV40": ("kext_albedo_WD_MW_4.0A_40_D03.dat", 4.0),
-        "MWRV55": ("kext_albedo_WD_MW_5.5A_30_D03.dat", 5.5),
-    }
-
-    def __init__(self, modelname="MWRV31", **kwargs):
+    def __init__(self, modelname='MWRV31', **kwargs):
         if modelname not in self.possnames.keys():
             raise InputParameterError("modelname not recognized")
         filename = self.possnames[modelname][0]
@@ -262,10 +258,10 @@ class D03(BaseExtGrainModel):
                 data_path / filename,
                 format="ascii.fixed_width",
                 header_start=None,
-                data_start=67,
+                data_start=41,
                 names=("wave", "albedo", "g", "cext"),
-                col_starts=(0, 12, 19, 26),
-                col_ends=(11, 18, 25, 35),
+                col_starts=(0, 10, 18, 25),
+                col_ends=(9, 16, 24, 34),
             )
 
         self.data_x = 1.0 / a["wave"].data
