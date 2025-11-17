@@ -677,10 +677,10 @@ class Y24(BaseExtGrainModel):
                 header_start=None,
                 format="ascii.basic",
             )
-        self.data_x = 1.0 / a["col1"]
+        self.data_x = 1.0 * a["col1"]
 
         # normalized by wavelength closest to V band
-        sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
+        sindxs = np.argsort(np.absolute(self.data_x - 1.0 % 0.55))
 
         self.data_axav = a["col8"].data / a["col8"].data[sindxs[0]]
 
