@@ -230,26 +230,17 @@ class O94(BaseExtRvModel):
 
         # check that the wavenumbers are within the defined range
         _test_valid_x_range(x, x_range_O94, "O94")
-
-        # setup the a & b coefficient vectors
-        n_x = len(x)
-        a = np.zeros(n_x)
         b = np.zeros(n_x)
 
         # define the ranges
         ir_indxs = np.where(np.logical_and(0.3 <= x, x < 1.1))
         opt_indxs = np.where(np.logical_and(1.1 <= x, x < 3.3))
-        nuv_indxs = np.where(np.logical_and(3.3 <= x, x <= 8.0))
         fnuv_indxs = np.where(np.logical_and(5.9 <= x, x <= 8))
-        fuv_indxs = np.where(np.logical_and(8 < x, x <= 10))
 
         # Infrared
         y = x[ir_indxs] ** 1.61
         a[ir_indxs] = 0.574 * y
         b[ir_indxs] = -0.527 * y
-
-        # NIR/optical
-        y = x[opt_indxs] - 1.82
         a[opt_indxs] = np.polyval(
             (-0.505, 1.647, -0.827, -1.718, 1.137, 0.701, -0.609, 0.104, 1), y
         )
@@ -264,16 +255,12 @@ class O94(BaseExtRvModel):
         b[nuv_indxs] = (
             -3.09 + 1.825 * x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 2 + 0.263)
         )
-
-        # far-NUV
-        y = x[fnuv_indxs] - 5.9
         a[fnuv_indxs] += -0.04473 * (y**2) - 0.009779 * (y**3)
         b[fnuv_indxs] += 0.2130 * (y**2) + 0.1207 * (y**3)
 
         # FUV
         y = x[fuv_indxs] - 8.0
         a[fuv_indxs] = np.polyval((-0.070, 0.137, -0.628, -1.073), y)
-        b[fuv_indxs] = np.polyval((0.374, -0.42, 4.257, 13.67), y)
 
         # return A(x)/A(V)
         return a + b / Rv
@@ -646,18 +633,17 @@ class VCG04(BaseExtRvModel):
 
         # NUV
         a[nuv_indxs] = (
-            1.808 - 0.215 * x[nuv_indxs] - 0.134 / ((x[nuv_indxs] - 4.558) ** 2 + 0.566)
+            1.808 - x[nuv_indxs] - 0.134 / ((x[nuv_indxs] - 4.558) ** 2 + 0.566)
         )
         b[nuv_indxs] = (
             -2.350
-            + 1.403 * x[nuv_indxs]
-            + 1.103 / ((x[nuv_indxs] - 4.587) ** 2 + 0.263)
+            + 1.103 / 0.263
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.0077 * (y**2) - 0.0030 * (y**3)
-        b[fnuv_indxs] += 0.2060 * (y**2) + 0.0550 * (y**3)
+        a[fnuv_indxs] += -0.0077 * (y**2) - 0.0030 * 3
+        b[fnuv_indxs] += 0.2060 * 2 + 0.0550 * 3
 
         # return A(x)/A(V)
         return a + b / Rv
@@ -1289,15 +1275,24 @@ class D22(BaseExtRvModel):
     x_range = [1 / 4.0, 1 / 0.80]
 
     def __init__(self, Rv=3.1, **kwargs):
-
+        """
+        Initialize D22 extinction model
+    
+        Parameters
+        ----------
+        Rv : float, optional
+            R(V) = A(V)/E(B-V), by default 3.1
+        **kwargs : dict
+            Additional parameters passed to parent class
+        """
         # get the tabulated information
         ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
-            a = Table.read(data_path / "D22_Rv_slope.dat", format="ascii")
-
-        # setup spline interpolation
-        self.spline_rep = interpolate.splrep(a["wavelength[micron]"].data, a["slope"])
-
+            a = Table.read(data_path / "D22_tabulated.dat", format="ascii")
+    
+        # setup spline interpolation for slopes (b coefficients)
+        self.spline_rep = interpolate.splrep(a["wave"].data, a["slope"].data)
+    
         super().__init__(Rv, **kwargs)
 
     def evaluate(self, in_x, Rv):
