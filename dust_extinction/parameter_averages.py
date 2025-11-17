@@ -153,7 +153,7 @@ class CCM89(BaseExtRvModel):
         return a + b / Rv
 
 
-class O94(BaseExtRvModel):
+class O94():
     r"""
     O'Donnell (1994) Milky Way R(V) dependent model
 
