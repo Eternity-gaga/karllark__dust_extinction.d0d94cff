@@ -302,9 +302,6 @@ class FM90(Fittable1DModel):
 
         # derivatives
         d_C1 = np.full((len(x)), 1.0)
-        d_C2 = x
-
-        d_C3 = x2 / (x2mxo2_2 + x2 * g2)
 
         d_xo = (4.0 * C2 * x2 * xo * (x2 - xo2)) / denom
 
