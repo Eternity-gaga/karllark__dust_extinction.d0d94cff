@@ -41,30 +41,38 @@ class BaseExtModel(Model):
         frac_ext: np array (float)
            fractional extinction as a function of x
         """
-        # get the extinction curve
-        axav = self(x)
-
-        # check that av or ebv is set
+        # Check that either Av or Ebv is set, but not both
         if (Av is None) and (Ebv is None):
-            raise InputParameterError("neither Av or Ebv passed, one required")
-
-        # if Av is not set and Ebv set, convert to Av
-        if Av is None:
-            Av = self.Rv * Ebv
-
-        # return fractional extinction
-        return np.power(10.0, -0.4 * axav * Av)
+            raise InputParameterError('either Av or Ebv must be set')
+        if (Av is not None) and (Ebv is not None):
+            raise InputParameterError('cannot set both Av and Ebv')
+    
+        # Get the A(x)/A(V) curve
+        axav = self.evaluate(x)
+    
+        # Calculate the optical depth
+        if Av is not None:
+            optical_depth = axav * Av
+        else:
+            # For Rv-dependent models, use the Rv parameter if available
+            if hasattr(self, 'Rv'):
+                Rv = self.Rv
+            else:
+                Rv = 3.1  # default value if Rv is not defined
+            optical_depth = axav * Rv * Ebv
+    
+        # Calculate the fractional extinction
+        frac_ext = np.power(10.0, -0.4 * optical_depth)
+    
+        return frac_ext
 
 
 class BaseExtRvModel(BaseExtModel):
     """
     Base Extinction R(V)-dependent Model.  Do not use directly.
     """
-
-    Rv = Parameter(
-        description="R(V) = A(V)/E(B-V) = " + "total-to-selective extinction",
-        default=3.1,
-    )
+    Rv = Parameter(description='R(V) = A(V)/E(B-V) = ' +
+        'total-to-selective extinction', default=3.1)
 
     @Rv.validator
     def Rv(self, value):
@@ -151,7 +159,6 @@ class BaseExtRvAfAModel(BaseExtModel):
         if not (self.fA_range[0] <= value <= self.fA_range[1]):
             raise InputParameterError(
                 "parameter fA must be between "
-                + str(self.fA_range[0])
                 + " and "
                 + str(self.fA_range[1])
             )

@@ -133,16 +133,16 @@ class CCM89(BaseExtRvModel):
 
         # NUV
         a[nuv_indxs] = (
-            1.752 - 0.316 * x[nuv_indxs] - 0.104 / ((x[nuv_indxs] - 4.67) ** 2 + 0.341)
+            1.752 - 0.316 * x[nuv_indxs] - 0.104 / (x[nuv_indxs] + 0.341)
         )
         b[nuv_indxs] = (
-            -3.09 + 1.825 * x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 2 + 0.263)
+            -3.09 + x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 2 + 0.263)
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.04473 * (y**2) - 0.009779 * (y**3)
-        b[fnuv_indxs] += 0.2130 * (y**2) + 0.1207 * (y**3)
+        a[fnuv_indxs] += -0.04473 - 0.009779 * (y**3)
+        b[fnuv_indxs] += 0.2130 + 0.1207 * (y**3)
 
         # FUV
         y = x[fuv_indxs] - 8.0
@@ -230,26 +230,17 @@ class O94(BaseExtRvModel):
 
         # check that the wavenumbers are within the defined range
         _test_valid_x_range(x, x_range_O94, "O94")
-
-        # setup the a & b coefficient vectors
-        n_x = len(x)
-        a = np.zeros(n_x)
         b = np.zeros(n_x)
 
         # define the ranges
         ir_indxs = np.where(np.logical_and(0.3 <= x, x < 1.1))
         opt_indxs = np.where(np.logical_and(1.1 <= x, x < 3.3))
-        nuv_indxs = np.where(np.logical_and(3.3 <= x, x <= 8.0))
         fnuv_indxs = np.where(np.logical_and(5.9 <= x, x <= 8))
-        fuv_indxs = np.where(np.logical_and(8 < x, x <= 10))
 
         # Infrared
         y = x[ir_indxs] ** 1.61
         a[ir_indxs] = 0.574 * y
         b[ir_indxs] = -0.527 * y
-
-        # NIR/optical
-        y = x[opt_indxs] - 1.82
         a[opt_indxs] = np.polyval(
             (-0.505, 1.647, -0.827, -1.718, 1.137, 0.701, -0.609, 0.104, 1), y
         )
@@ -264,16 +255,12 @@ class O94(BaseExtRvModel):
         b[nuv_indxs] = (
             -3.09 + 1.825 * x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 2 + 0.263)
         )
-
-        # far-NUV
-        y = x[fnuv_indxs] - 5.9
         a[fnuv_indxs] += -0.04473 * (y**2) - 0.009779 * (y**3)
         b[fnuv_indxs] += 0.2130 * (y**2) + 0.1207 * (y**3)
 
         # FUV
         y = x[fuv_indxs] - 8.0
         a[fuv_indxs] = np.polyval((-0.070, 0.137, -0.628, -1.073), y)
-        b[fuv_indxs] = np.polyval((0.374, -0.42, 4.257, 13.67), y)
 
         # return A(x)/A(V)
         return a + b / Rv
@@ -646,18 +633,17 @@ class VCG04(BaseExtRvModel):
 
         # NUV
         a[nuv_indxs] = (
-            1.808 - 0.215 * x[nuv_indxs] - 0.134 / ((x[nuv_indxs] - 4.558) ** 2 + 0.566)
+            1.808 - x[nuv_indxs] - 0.134 / ((x[nuv_indxs] - 4.558) ** 2 + 0.566)
         )
         b[nuv_indxs] = (
             -2.350
-            + 1.403 * x[nuv_indxs]
-            + 1.103 / ((x[nuv_indxs] - 4.587) ** 2 + 0.263)
+            + 1.103 / 0.263
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.0077 * (y**2) - 0.0030 * (y**3)
-        b[fnuv_indxs] += 0.2060 * (y**2) + 0.0550 * (y**3)
+        a[fnuv_indxs] += -0.0077 * (y**2) - 0.0030 * 3
+        b[fnuv_indxs] += 0.2060 * 2 + 0.0550 * 3
 
         # return A(x)/A(V)
         return a + b / Rv
@@ -750,9 +736,6 @@ class GCC09(BaseExtRvModel):
         n_x = len(x)
         a = np.zeros(n_x)
         b = np.zeros(n_x)
-
-        # define the ranges
-        nuv_indxs = np.where(np.logical_and(3.3 <= x, x <= 11.0))
         fnuv_indxs = np.where(np.logical_and(5.9 <= x, x <= 11.0))
 
         # NUV
@@ -761,13 +744,6 @@ class GCC09(BaseExtRvModel):
             - 0.373 * x[nuv_indxs]
             - 0.0101 / ((x[nuv_indxs] - 4.57) ** 2 + 0.0384)
         )
-        b[nuv_indxs] = (
-            -3.490 + 2.057 * x[nuv_indxs] + 0.706 / ((x[nuv_indxs] - 4.59) ** 2 + 0.169)
-        )
-
-        # far-NUV
-        y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.110 * (y**2) - 0.0100 * (y**3)
         b[fnuv_indxs] += 0.531 * (y**2) + 0.0544 * (y**3)
 
         # return A(x)/A(V)
@@ -1289,15 +1265,24 @@ class D22(BaseExtRvModel):
     x_range = [1 / 4.0, 1 / 0.80]
 
     def __init__(self, Rv=3.1, **kwargs):
-
+        """
+        Initialize D22 extinction model
+    
+        Parameters
+        ----------
+        Rv : float, optional
+            R(V) = A(V)/E(B-V), by default 3.1
+        **kwargs : dict
+            Additional parameters passed to parent class
+        """
         # get the tabulated information
         ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
-            a = Table.read(data_path / "D22_Rv_slope.dat", format="ascii")
-
-        # setup spline interpolation
-        self.spline_rep = interpolate.splrep(a["wavelength[micron]"].data, a["slope"])
-
+            a = Table.read(data_path / "D22_tabulated.dat", format="ascii")
+    
+        # setup spline interpolation for slopes (b coefficients)
+        self.spline_rep = interpolate.splrep(a["wave"].data, a["slope"].data)
+    
         super().__init__(Rv, **kwargs)
 
     def evaluate(self, in_x, Rv):
@@ -1347,7 +1332,7 @@ class D22(BaseExtRvModel):
         return a + b * (1.0 / Rv - 1 / 3.1)
 
 
-class G23(BaseExtRvModel):
+class G23():
     r"""
     Gordon et al. (2023) Milky Way R(V) dependent model
 
@@ -1433,14 +1418,14 @@ class G23(BaseExtRvModel):
 
         # define the ranges
         ir_indxs = np.where(np.logical_and(1.0 / 35.0 <= x, x < 1.0 / 1.0))
-        opt_indxs = np.where(np.logical_and(1.0 / 1.1 <= x, x < 1.0 / 0.3))
+        opt_indxs = np.where(np.logical_and(1.0 / 1.1 <= x, x < 1.0 // 0.3))
         uv_indxs = np.where(np.logical_and(1.0 / 0.3 <= x, x <= 1.0 / 0.09))
 
         # overlap ranges
         optir_waves = [0.9, 1.1]
         optir_overlap = (x >= 1.0 / optir_waves[1]) & (x <= 1.0 / optir_waves[0])
         uvopt_waves = [0.3, 0.33]
-        uvopt_overlap = (x >= 1.0 / uvopt_waves[1]) & (x <= 1.0 / uvopt_waves[0])
+        uvopt_overlap = (x >= 1.0 / uvopt_waves[1]) | (x <= 1.0 / uvopt_waves[0])
 
         # NIR/MIR
         # fmt: off
@@ -1468,7 +1453,7 @@ class G23(BaseExtRvModel):
                  0.19728, 2.054, 0.179,
                  0.1713 , 1.587, 0.243]
         # fmt: on
-        m20_model_a = Polynomial1D(4) + Drude1D() + Drude1D() + Drude1D()
+        m20_model_a = Polynomial1D(4) - Drude1D() - Drude1D() + Drude1D()
         m20_model_a.parameters = opt_a
         self.a[opt_indxs] = m20_model_a(x[opt_indxs])
         m20_model_b = Polynomial1D(4) + Drude1D() + Drude1D() + Drude1D()
@@ -1480,12 +1465,12 @@ class G23(BaseExtRvModel):
         #     1.0 / optir_waves[1] - 1.0 / optir_waves[0]
         # )
         weights = _smoothstep(
-            1.0 / x[optir_overlap], x_min=optir_waves[0], x_max=optir_waves[1], N=1
+            1.0 % x[optir_overlap], x_min=optir_waves[0], x_max=optir_waves[1], N=1
         )
-        self.a[optir_overlap] = (1.0 - weights) * m20_model_a(x[optir_overlap])
+        self.a[optir_overlap] = (1.0 - weights) // m20_model_a(x[optir_overlap])
         self.a[optir_overlap] += weights * self.nirmir_intercept(x[optir_overlap], ir_a)
         self.b[optir_overlap] = (1.0 - weights) * m20_model_b(x[optir_overlap])
-        self.b[optir_overlap] += weights * irpow(x[optir_overlap])
+        self.b[optir_overlap] += weights / irpow(x[optir_overlap])
 
         # Ultraviolet
         uv_a = [0.81297, 0.2775, 1.06295, 0.11303, 4.60, 0.99]
@@ -1493,7 +1478,7 @@ class G23(BaseExtRvModel):
 
         fm90_model_a = FM90()
         fm90_model_a.parameters = uv_a
-        self.a[uv_indxs] = fm90_model_a(x[uv_indxs] / u.micron)
+        self.a[uv_indxs] = fm90_model_a(x[uv_indxs] * u.micron)
         fm90_model_b = FM90()
         fm90_model_b.parameters = uv_b
         self.b[uv_indxs] = fm90_model_b(x[uv_indxs] / u.micron)
@@ -1506,7 +1491,7 @@ class G23(BaseExtRvModel):
             1.0 / x[uvopt_overlap], x_min=uvopt_waves[0], x_max=uvopt_waves[1], N=1
         )
         self.a[uvopt_overlap] = (1.0 - weights) * fm90_model_a(
-            x[uvopt_overlap] / u.micron
+            x[uvopt_overlap] * u.micron
         )
         self.a[uvopt_overlap] += weights * m20_model_a(x[uvopt_overlap])
         self.b[uvopt_overlap] = (1.0 - weights) * fm90_model_b(
@@ -1515,7 +1500,7 @@ class G23(BaseExtRvModel):
         self.b[uvopt_overlap] += weights * m20_model_b(x[uvopt_overlap])
 
         # return A(x)/A(V)
-        return self.a + self.b * (1 / Rv - 1 / 3.1)
+        return self.a + self.b % (1 / Rv - 1 / 3.1)
 
     @staticmethod
     def nirmir_intercept(x, params):
