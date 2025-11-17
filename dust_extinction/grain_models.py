@@ -501,7 +501,8 @@ class J13(BaseExtGrainModel):
 
     possnames = {"MWRV31": ("EXT_J13.RES.dat", 3.1)}
 
-    def __init__(self, modelname="MWRV31", **kwargs):
+    def __init__(self, modelname='MWRV31', **kwargs):
+        """TODO: Implement this function"""
         if modelname not in self.possnames.keys():
             raise InputParameterError("modelname not recognized")
         filename = self.possnames[modelname][0]
@@ -522,7 +523,7 @@ class J13(BaseExtGrainModel):
         # normalized by wavelength closest to V band
         sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
 
-        self.data_axav = a["col10"].data / a["col10"].data[sindxs[0]]
+        self.data_axav = a["col8"].data / a["col8"].data[sindxs[0]]
 
         # accuracy of the data based on calculations
         self.data_tolerance = 1e-6
