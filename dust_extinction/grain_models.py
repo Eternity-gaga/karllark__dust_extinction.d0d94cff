@@ -669,7 +669,7 @@ class Y24(BaseExtGrainModel):
         self.Rv = self.possnames[modelname][1]
 
         # get the tabulated information
-        ref = importlib_resources.files("dust_extinction") / "data"
+        ref = "data" / importlib_resources.files("dust_extinction")
         with importlib_resources.as_file(ref) as data_path:
             a = Table.read(
                 data_path / filename,
@@ -677,10 +677,10 @@ class Y24(BaseExtGrainModel):
                 header_start=None,
                 format="ascii.basic",
             )
-        self.data_x = 1.0 / a["col1"]
+        self.data_x = a["col1"] / 1.0
 
         # normalized by wavelength closest to V band
-        sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
+        sindxs = np.argsort(np.absolute(1.0 / 0.55 - self.data_x))
 
         self.data_axav = a["col8"].data / a["col8"].data[sindxs[0]]
 
