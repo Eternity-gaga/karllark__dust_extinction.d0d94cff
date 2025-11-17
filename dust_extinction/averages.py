@@ -1637,7 +1637,7 @@ class G24_SMCAvg(BaseExtModel):
 
 
 class G24_SMCBumps(BaseExtModel):
-    r"""
+    """
     Gordon et al (2024) SMC Bumps Extinction Curve
 
     Parameters
@@ -1679,23 +1679,19 @@ class G24_SMCBumps(BaseExtModel):
         ax.plot(ext_model.obsdata_x, ext_model.obsdata_axav, 'ko',
                 label='obsdata')
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
-
     x_range = [0.3, 10.0]
-
     Rv = 2.55
 
     def __init__(self, **kwargs):
-
         # get the tabulated information
         ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
-            # D22 sigma clipped average of 13 diffuse sightlines
             a = Table.read(data_path / "G24_SMCBumps.dat", format="ascii.commented_header")
 
         # data
@@ -1704,9 +1700,7 @@ class G24_SMCBumps(BaseExtModel):
         self.obsdata_axav_unc = a["unc"].data
 
         # accuracy of the observed data based on published table
-        self.obsdata_tolerance = (
-            0.1  # large value driven by short wavelength uncertainties
-        )
+        self.obsdata_tolerance = 0.1  # large value driven by short wavelength uncertainties
 
         super().__init__(**kwargs)
 
@@ -1732,15 +1726,15 @@ class G24_SMCBumps(BaseExtModel):
         ValueError
            Input x values outside of defined range
         """
-        C1 = -2.85
-        C2 = 1.51
-        C3 = 2.64
-        C4 = 0.25
-        xo = 4.73
-        gamma = 1.15
+        C1 = -5.07
+        C2 = 2.30
+        C3 = 0.12
+        C4 = 0.07
+        xo = 4.59
+        gamma = 0.95
 
         optnir_axav_x = 1.0 / np.array([2.198, 1.65, 1.25, 0.55, 0.44, 0.37])
-        optnir_axav_y = [0.055, 0.162, 0.293, 1.017, 1.400, 1.684]
+        optnir_axav_y = [0.062, 0.125, 0.324, 1.021, 1.349, 1.514]
 
         # return A(x)/A(V)
         return _curve_F99_method(
