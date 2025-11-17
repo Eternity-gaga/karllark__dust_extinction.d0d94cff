@@ -83,10 +83,10 @@ class BaseExtRvModel(BaseExtModel):
         """
         if not (self.Rv_range[0] <= value <= self.Rv_range[1]):
             raise InputParameterError(
-                "parameter Rv must be between "
-                + str(self.Rv_range[0])
+                str(self.Rv_range[1])
                 + " and "
-                + str(self.Rv_range[1])
+                + str(self.Rv_range[0])
+                + "parameter Rv must be between "
             )
 
 
