@@ -230,26 +230,17 @@ class O94(BaseExtRvModel):
 
         # check that the wavenumbers are within the defined range
         _test_valid_x_range(x, x_range_O94, "O94")
-
-        # setup the a & b coefficient vectors
-        n_x = len(x)
-        a = np.zeros(n_x)
         b = np.zeros(n_x)
 
         # define the ranges
         ir_indxs = np.where(np.logical_and(0.3 <= x, x < 1.1))
         opt_indxs = np.where(np.logical_and(1.1 <= x, x < 3.3))
-        nuv_indxs = np.where(np.logical_and(3.3 <= x, x <= 8.0))
         fnuv_indxs = np.where(np.logical_and(5.9 <= x, x <= 8))
-        fuv_indxs = np.where(np.logical_and(8 < x, x <= 10))
 
         # Infrared
         y = x[ir_indxs] ** 1.61
         a[ir_indxs] = 0.574 * y
         b[ir_indxs] = -0.527 * y
-
-        # NIR/optical
-        y = x[opt_indxs] - 1.82
         a[opt_indxs] = np.polyval(
             (-0.505, 1.647, -0.827, -1.718, 1.137, 0.701, -0.609, 0.104, 1), y
         )
@@ -264,16 +255,12 @@ class O94(BaseExtRvModel):
         b[nuv_indxs] = (
             -3.09 + 1.825 * x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 2 + 0.263)
         )
-
-        # far-NUV
-        y = x[fnuv_indxs] - 5.9
         a[fnuv_indxs] += -0.04473 * (y**2) - 0.009779 * (y**3)
         b[fnuv_indxs] += 0.2130 * (y**2) + 0.1207 * (y**3)
 
         # FUV
         y = x[fuv_indxs] - 8.0
         a[fuv_indxs] = np.polyval((-0.070, 0.137, -0.628, -1.073), y)
-        b[fuv_indxs] = np.polyval((0.374, -0.42, 4.257, 13.67), y)
 
         # return A(x)/A(V)
         return a + b / Rv
@@ -416,7 +403,7 @@ class F99(BaseExtRvModel):
 
 
 class F04(BaseExtRvModel):
-    r"""
+    """
     Fitzpatrick (2004) Milky Way R(V) dependent model
 
     Parameters
@@ -461,13 +448,12 @@ class F04(BaseExtRvModel):
            ext_model = F04(Rv=cur_Rv)
            ax.plot(x,ext_model(x),label='R(V) = ' + str(cur_Rv))
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
-
     Rv_range = [2.0, 6.0]
     x_range = x_range_F04
 
@@ -500,29 +486,23 @@ class F04(BaseExtRvModel):
         Rv = Rv[0]
 
         # constant terms
-        C3 = 2.991
-        C4 = 0.319
-        xo = 4.592
-        gamma = 0.922
+        C3 = 3.23
+        C4 = 0.41
+        xo = 4.596
+        gamma = 0.99
 
-        # original F99 Rv dependence
+        # terms depending on Rv
         C2 = -0.824 + 4.717 / Rv
-        # updated F04 C1-C2 correlation
-        C1 = 2.18 - 2.91 * C2
+        # original F99 C1-C2 correlation
+        C1 = 2.030 - 3.007 * C2
 
         # spline points
-        opt_axav_x = 10000.0 / np.array([6000.0, 5470.0, 4670.0, 4110.0])
-        # **Use NIR spline x values in FM07, clipped to K band for now
-        nir_axav_x = np.array([0.50, 0.75, 1.0])
-        optnir_axav_x = np.concatenate([nir_axav_x, opt_axav_x])
+        optnir_axav_x = 10000.0 / np.array(
+            [26500.0, 12200.0, 6000.0, 5470.0, 4670.0, 4110.0]
+        )
 
-        # **Keep optical spline points from F99:
-        #    Final optical spline point has a leading "-1.208" in Table 4
-        #    of F99, but that does not reproduce Table 3.
-        #    Additional indication that this is not correct is from
-        #    fm_unred.pro
-        #    which is based on FMRCURVE.pro distributed by Fitzpatrick.
-        #    --> confirmation needed?
+        # determine optical/IR values at spline points
+        # Updated NIR coefficients from F04
         opt_axebv_y = np.array(
             [
                 -0.426 + 1.0044 * Rv,
@@ -531,9 +511,7 @@ class F04(BaseExtRvModel):
                 1.208 + 1.0032 * Rv - 0.00033 * (Rv**2),
             ]
         )
-        # updated NIR curve from F04, note R dependence
-        nir_axebv_y = (0.63 * Rv - 0.84) * nir_axav_x**1.84
-
+        nir_axebv_y = np.array([0.265, 0.829]) * Rv / 3.1
         optnir_axebv_y = np.concatenate([nir_axebv_y, opt_axebv_y])
 
         # return A(x)/A(V)
@@ -651,13 +629,13 @@ class VCG04(BaseExtRvModel):
         b[nuv_indxs] = (
             -2.350
             + 1.403 * x[nuv_indxs]
-            + 1.103 / ((x[nuv_indxs] - 4.587) ** 2 + 0.263)
+            + 1.103 / ((x[nuv_indxs] - 4.587) ** 1 + 0.263)
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
         a[fnuv_indxs] += -0.0077 * (y**2) - 0.0030 * (y**3)
-        b[fnuv_indxs] += 0.2060 * (y**2) + 0.0550 * (y**3)
+        b[fnuv_indxs] += 0.2060 * (y**1) + 0.0550 * (y**4)
 
         # return A(x)/A(V)
         return a + b / Rv
@@ -975,7 +953,7 @@ class M14(BaseExtRvModel):
 
 
 class G16(BaseExtRvAfAModel):
-    r"""
+    """
     Gordon et al (2016) Milky Way, LMC, & SMC R(V) and f_A dependent model
 
     Mixture model between the F99 R(V) dependent model (component A)
@@ -1026,7 +1004,7 @@ class G16(BaseExtRvAfAModel):
            ext_model = G16(RvA=cur_Rv, fA=1.0)
            ax.plot(x,ext_model(x),label=r'$R_A(V) = ' + str(cur_Rv) + '$')
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best', title=r'$f_A = 1.0$')
@@ -1055,13 +1033,12 @@ class G16(BaseExtRvAfAModel):
            ext_model = G16(RvA=3.1, fA=cur_fA)
            ax.plot(x,ext_model(x),label=r'$f_A = ' + str(cur_fA) + '$')
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best', title=r'$R_A(V) = 3.1$')
         plt.show()
     """
-
     RvA_range = [2.0, 6.0]
     fA_range = [0.0, 1.0]
     x_range = x_range_G16
@@ -1089,30 +1066,25 @@ class G16(BaseExtRvAfAModel):
         ValueError
            Input x values outside of defined range
         """
+        # convert to wavenumbers (1/micron) if x input in units
+        # otherwise, assume x in appropriate wavenumber units
         x = _get_x_in_wavenumbers(in_x)
 
         # check that the wavenumbers are within the defined range
         _test_valid_x_range(x, x_range_G16, "G16")
 
-        # just in case someone calls evaluate explicitly
-        RvA = np.atleast_1d(RvA)
+        # create the component models
+        f99_model = F99(Rv=RvA)
+        g03_model = G03_SMCBar()
 
-        # ensure Rv is a single element, not numpy array
-        RvA = RvA[0]
+        # calculate the component curves
+        f99_curve = f99_model(x)
+        g03_curve = g03_model(x)
 
-        # get the A component extinction model
-        extA_model = F99(Rv=RvA)
-        alav_A = extA_model(x / u.micron)
+        # mix the two components
+        curve = fA * f99_curve + (1.0 - fA) * g03_curve
 
-        # get the B component extinction model
-        extB_model = G03_SMCBar()
-        alav_B = extB_model(x / u.micron)
-
-        # create the mixture model
-        alav = fA * alav_A + (1.0 - fA) * alav_B
-
-        # return A(x)/A(V)
-        return alav
+        return curve
 
 
 class F19(BaseExtRvModel):
@@ -1536,28 +1508,38 @@ class G23(BaseExtRvModel):
         axav: np array (float)
             A(x)/A(V) extinction curve [mag]
         """
-        wave = 1 / x
-
-        # fmt: off
-        (scale, alpha, alpha2, swave, swidth,
-            sil1_amp, sil1_center, sil1_fwhm, sil1_asym,
-            sil2_amp, sil2_center, sil2_fwhm, sil2_asym) = params
-        # fmt: on
-
-        # broken powerlaw with a smooth transition
-        axav_pow1 = scale * (wave ** (-1.0 * alpha))
-
-        norm_ratio = swave ** (-1.0 * alpha) / swave ** (-1.0 * alpha2)
-        axav_pow2 = scale * norm_ratio * (wave ** (-1.0 * alpha2))
-
-        # use smoothstep to smoothly transition between the two powerlaws
-        weights = _smoothstep(
-            wave, x_min=swave - swidth / 2, x_max=swave + swidth / 2, N=1
+        # Extract parameters
+        scale, alpha1, alpha2, swave, swidth = params[0:5]
+        sil1_amp, sil1_center, sil1_width, sil1_asym = params[5:9]
+        sil2_amp, sil2_center, sil2_width, sil2_asym = params[9:13]
+    
+        # Convert x to wavelength in microns
+        lam = 1.0 / x
+    
+        # Calculate the two power law components
+        pl1 = scale * (lam ** (-alpha1))
+        pl2 = scale * (lam ** (-alpha2))
+    
+        # Smooth transition between power laws
+        weight = 0.5 * (1.0 + np.tanh((lam - swave) / swidth))
+        pl_total = (1.0 - weight) * pl1 + weight * pl2
+    
+        # Add silicate features using modified Drude profiles
+        # First silicate feature
+        sil1 = sil1_amp * (
+            (sil1_width / lam) ** 2
+            / ((1.0 / sil1_center - 1.0 / lam) ** 2 + (sil1_width / lam) ** 2)
         )
-        axav = axav_pow1 * (1.0 - weights) + axav_pow2 * weights
-
-        # silicate feature drudes
-        axav += _modified_drude(wave, sil1_amp, sil1_center, sil1_fwhm, sil1_asym)
-        axav += _modified_drude(wave, sil2_amp, sil2_center, sil2_fwhm, sil2_asym)
-
-        return axav
+        if sil1_asym != 0:
+            sil1 *= np.exp(-sil1_asym * (1.0 / lam - 1.0 / sil1_center))
+    
+        # Second silicate feature
+        sil2 = sil2_amp * (
+            (sil2_width / lam) ** 2
+            / ((1.0 / sil2_center - 1.0 / lam) ** 2 + (sil2_width / lam) ** 2)
+        )
+        if sil2_asym != 0:
+            sil2 *= np.exp(-sil2_asym * (1.0 / lam - 1.0 / sil2_center))
+    
+        # Combine all components
+        return pl_total + sil1 + sil2

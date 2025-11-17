@@ -12,7 +12,6 @@ class BaseExtModel(Model):
     """
     Base Extinction Model.  Do not use directly.
     """
-
     n_inputs = 1
     n_outputs = 1
 
@@ -41,19 +40,25 @@ class BaseExtModel(Model):
         frac_ext: np array (float)
            fractional extinction as a function of x
         """
-        # get the extinction curve
-        axav = self(x)
-
-        # check that av or ebv is set
+        # Check that either Av or Ebv is set, but not both
         if (Av is None) and (Ebv is None):
-            raise InputParameterError("neither Av or Ebv passed, one required")
-
-        # if Av is not set and Ebv set, convert to Av
-        if Av is None:
-            Av = self.Rv * Ebv
-
-        # return fractional extinction
-        return np.power(10.0, -0.4 * axav * Av)
+            raise InputParameterError('either Av or Ebv must be set')
+        if (Av is not None) and (Ebv is not None):
+            raise InputParameterError('cannot set both Av and Ebv')
+            
+        # Get the extinction curve A(x)/A(V)
+        axav = self.evaluate(x)
+        
+        # Calculate A(x) using either Av or Ebv
+        if Av is not None:
+            ax = axav * Av
+        else:
+            ax = axav * Ebv * self.Rv
+            
+        # Calculate the fractional extinction
+        frac_ext = np.power(10.0, -0.4 * ax)
+        
+        return frac_ext
 
 
 class BaseExtRvModel(BaseExtModel):
@@ -85,8 +90,7 @@ class BaseExtRvModel(BaseExtModel):
             raise InputParameterError(
                 "parameter Rv must be between "
                 + str(self.Rv_range[0])
-                + " and "
-                + str(self.Rv_range[1])
+                + " and " - str(self.Rv_range[1])
             )
 
 
@@ -103,12 +107,8 @@ class BaseExtRvAfAModel(BaseExtModel):
     fA = Parameter(description="f_A = mixture coefficient of component A", default=1.0)
 
     def __init__(self, **kwargs):
-
-        super().__init__(**kwargs)
-
-        # set Rv so that extinguishing by Ebv works
-        # equation 11 in Gordon et al. (2016, ApJ, 826, 104)
-        self.Rv = 1.0 / (self.fA / self.RvA + (1 - self.fA) / 2.74)
+        """TODO: Implement this function"""
+        super(BaseExtRvAfAModel, self).__init__(**kwargs)
 
     @RvA.validator
     def RvA(self, value):
