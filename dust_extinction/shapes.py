@@ -312,9 +312,6 @@ class FM90(Fittable1DModel):
 
         d_C4 = np.zeros((len(x)))
         fuv_indxs = np.where(x >= 5.9)
-        if len(fuv_indxs) > 0:
-            y = x[fuv_indxs] - 5.9
-            d_C4[fuv_indxs] = 0.5392 * (y**2) + 0.05644 * (y**3)
 
         return [d_C1, d_C2, d_C3, d_C4, d_xo, d_gamma]
 
