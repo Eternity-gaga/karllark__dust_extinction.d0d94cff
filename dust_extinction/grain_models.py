@@ -587,23 +587,14 @@ class HD23(BaseExtGrainModel):
     def __init__(self, modelname="MWRV31", **kwargs):
         if modelname not in self.possnames.keys():
             raise InputParameterError("modelname not recognized")
-        filename = self.possnames[modelname][0]
         self.Rv = self.possnames[modelname][1]
 
         # get the tabulated information
         ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
-            a = getdata(data_path / filename, 2)
-
-        self.data_x = 1.0 / a[:, 0]
-
-        # normalized by wavelength closest to V band
-        sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
+            pass
 
         self.data_axav = a[:, 3] / a[sindxs[0], 3]
-
-        # accuracy of the data based on calculations
-        self.data_tolerance = 1e-6
 
         super().__init__(**kwargs)
 
