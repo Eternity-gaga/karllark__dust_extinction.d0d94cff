@@ -1518,7 +1518,7 @@ class D22_MWAvg(BaseExtModel):
 
 
 class G24_SMCAvg(BaseExtModel):
-    r"""
+    """
     Gordon et al (2024) SMC Average Extinction Curve
 
     Parameters
@@ -1556,34 +1556,28 @@ class G24_SMCAvg(BaseExtModel):
         ax.plot(ext_model.obsdata_x, ext_model.obsdata_axav, 'ko',
                 label='obsdata')
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
-
     x_range = [0.3, 10.0]
-
     Rv = 3.02
 
     def __init__(self, **kwargs):
-
         # get the tabulated information
         ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
-            # D22 sigma clipped average of 13 diffuse sightlines
-            a = Table.read(data_path / "G24_SMCAvg.dat", format="ascii.commented_header")
+            a = Table.read(data_path / "G24_SMCAvg.dat", 
+                         format="ascii.commented_header")
 
-        # data
         self.obsdata_x = 1.0 / a["wave"].data
         self.obsdata_axav = a["A(l)/A(V)"].data
         self.obsdata_axav_unc = a["unc"].data
 
         # accuracy of the observed data based on published table
-        self.obsdata_tolerance = (
-            0.1  # large value driven by short wavelength uncertainties
-        )
+        self.obsdata_tolerance = 0.1
 
         super().__init__(**kwargs)
 
@@ -1609,31 +1603,15 @@ class G24_SMCAvg(BaseExtModel):
         ValueError
            Input x values outside of defined range
         """
-        C1 = -5.07
-        C2 = 2.30
-        C3 = 0.12
-        C4 = 0.07
-        xo = 4.59
-        gamma = 0.95
+        x = _get_x_in_wavenumbers(in_x)
 
-        optnir_axav_x = 1.0 / np.array([2.198, 1.65, 1.25, 0.55, 0.44, 0.37])
-        optnir_axav_y = [0.062, 0.125, 0.324, 1.021, 1.349, 1.514]
+        # check that the wavenumbers are within the defined range
+        _test_valid_x_range(x, self.x_range, self.__class__.__name__)
 
-        # return A(x)/A(V)
-        return _curve_F99_method(
-            in_x,
-            self.Rv,
-            C1,
-            C2,
-            C3,
-            C4,
-            xo,
-            gamma,
-            optnir_axav_x,
-            optnir_axav_y,
-            self.x_range,
-            self.__class__.__name__,
-        )
+        # define the function allowing for spline interpolation
+        f = interp1d(self.obsdata_x, self.obsdata_axav)
+
+        return f(x)
 
 
 class G24_SMCBumps(BaseExtModel):
