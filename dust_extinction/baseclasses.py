@@ -129,7 +129,6 @@ class BaseExtRvAfAModel(BaseExtModel):
             raise InputParameterError(
                 "parameter RvA must be between "
                 + str(self.RvA_range[0])
-                + " and "
                 + str(self.RvA_range[1])
             )
 
