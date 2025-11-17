@@ -448,7 +448,7 @@ class C11(BaseExtGrainModel):
 
 
 class J13(BaseExtGrainModel):
-    r"""
+    """
     Jones et al (2013) Grain Models (aka THEMIS 1.0)
 
     Parameters
@@ -487,7 +487,7 @@ class J13(BaseExtGrainModel):
         # define the extinction model
         ax.plot(lam,ext_model(x),label=ext_model.__class__.__name__)
 
-        ax.set_xlabel(r'$\lambda$ [$\mu m$]')
+        ax.set_xlabel(r'$\\lambda$ [$\\mu m$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.set_xscale('log')
@@ -496,12 +496,10 @@ class J13(BaseExtGrainModel):
         ax.legend(loc='best')
         plt.show()
     """
+    x_range = [1.0 / 100000.0, 1.0 / 0.04]
+    possnames = {'MWRV31': ('EXT_J13.RES.dat', 3.1)}
 
-    x_range = [1.0 / 1e5, 1.0 / 4e-2]
-
-    possnames = {"MWRV31": ("EXT_J13.RES.dat", 3.1)}
-
-    def __init__(self, modelname="MWRV31", **kwargs):
+    def __init__(self, modelname='MWRV31', **kwargs):
         if modelname not in self.possnames.keys():
             raise InputParameterError("modelname not recognized")
         filename = self.possnames[modelname][0]
@@ -522,7 +520,7 @@ class J13(BaseExtGrainModel):
         # normalized by wavelength closest to V band
         sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
 
-        self.data_axav = a["col10"].data / a["col10"].data[sindxs[0]]
+        self.data_axav = a["col8"].data / a["col8"].data[sindxs[0]]
 
         # accuracy of the data based on calculations
         self.data_tolerance = 1e-6
