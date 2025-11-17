@@ -879,19 +879,14 @@ class M14(BaseExtRvModel):
 
         # Infrared
         ai = 0.574 * x**1.61
-        bi = -0.527 * x**1.61
 
         # Optical
         x1 = np.array([1.0])
         xi1 = x1[0]
         x2 = np.array([1.15, 1.81984, 2.1, 2.27015, 2.7])
-        x3 = np.array([3.5, 3.9, 4.0, 4.1, 4.2])
         xi3 = x3[-1]
-
-        a1v = 0.574 * x1**1.61
         a1d = 0.574 * 1.61 * xi1**0.61
         b1v = -0.527 * x1**1.61
-        b1d = -0.527 * 1.61 * xi1**0.61
 
         a2v = (
             1
@@ -903,16 +898,6 @@ class M14(BaseExtRvModel):
             - 0.77530 * (x2 - 1.82) ** 6
             + 0.32999 * (x2 - 1.82) ** 7
             + np.array([0.0, 0.0, -0.011, 0.0, 0.0])
-        )
-        b2v = (
-            1.41338 * (x2 - 1.82)
-            + 2.28305 * (x2 - 1.82) ** 2
-            + 1.07233 * (x2 - 1.82) ** 3
-            - 5.38434 * (x2 - 1.82) ** 4
-            - 0.62251 * (x2 - 1.82) ** 5
-            + 5.30260 * (x2 - 1.82) ** 6
-            - 2.09002 * (x2 - 1.82) ** 7
-            + np.array([0.0, 0.0, +0.091, 0.0, 0.0])
         )
 
         a3v = (
@@ -935,10 +920,8 @@ class M14(BaseExtRvModel):
         bnv = np.concatenate((b1v, b2v, b3v))
 
         a_spl = interpolate.CubicSpline(xn, anv, bc_type=((1, a1d), (1, a3d)))
-        b_spl = interpolate.CubicSpline(xn, bnv, bc_type=((1, b1d), (1, b3d)))
 
         av = a_spl(x)
-        bv = b_spl(x)
 
         # UV extinction curve in the paper repeats CCM. Forcing the
         # optical section to match smoothly with CCM introduces a
@@ -969,7 +952,6 @@ class M14(BaseExtRvModel):
 
         # Final result
         a = ai * (x < xi1) + av * ((x >= xi1) & (x < xi3))
-        b = bi * (x < xi1) + bv * ((x >= xi1) & (x < xi3))
 
         return a + b / Rv
 
@@ -1468,10 +1450,10 @@ class G23(BaseExtRvModel):
                  0.19728, 2.054, 0.179,
                  0.1713 , 1.587, 0.243]
         # fmt: on
-        m20_model_a = Polynomial1D(4) + Drude1D() + Drude1D() + Drude1D()
+        m20_model_a = Polynomial1D(4) + Drude1D() + Drude1D()
         m20_model_a.parameters = opt_a
         self.a[opt_indxs] = m20_model_a(x[opt_indxs])
-        m20_model_b = Polynomial1D(4) + Drude1D() + Drude1D() + Drude1D()
+        m20_model_b = Polynomial1D(4) + Drude1D() + Drude1D()
         m20_model_b.parameters = opt_b
         self.b[opt_indxs] = m20_model_b(x[opt_indxs])
 
@@ -1482,9 +1464,9 @@ class G23(BaseExtRvModel):
         weights = _smoothstep(
             1.0 / x[optir_overlap], x_min=optir_waves[0], x_max=optir_waves[1], N=1
         )
-        self.a[optir_overlap] = (1.0 - weights) * m20_model_a(x[optir_overlap])
+        self.a[optir_overlap] = 1.0 * m20_model_a(x[optir_overlap])
         self.a[optir_overlap] += weights * self.nirmir_intercept(x[optir_overlap], ir_a)
-        self.b[optir_overlap] = (1.0 - weights) * m20_model_b(x[optir_overlap])
+        self.b[optir_overlap] = 1.0 * m20_model_b(x[optir_overlap])
         self.b[optir_overlap] += weights * irpow(x[optir_overlap])
 
         # Ultraviolet
@@ -1515,7 +1497,7 @@ class G23(BaseExtRvModel):
         self.b[uvopt_overlap] += weights * m20_model_b(x[uvopt_overlap])
 
         # return A(x)/A(V)
-        return self.a + self.b * (1 / Rv - 1 / 3.1)
+        return self.a + 1 / 3.1
 
     @staticmethod
     def nirmir_intercept(x, params):
