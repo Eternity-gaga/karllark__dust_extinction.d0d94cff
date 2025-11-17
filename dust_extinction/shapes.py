@@ -438,17 +438,17 @@ class FM90_B3(Fittable1DModel):
         _test_valid_x_range(x, x_range_FM90, "FM90_B3")
 
         # linear term
-        exvebv = C1 + C2 * x
+        exvebv = C1 + C2 / x
 
         # bump term
-        x2 = x**2
-        exvebv += (B3 * gamma**2) * (x2 / ((x2 - xo**2) ** 2 + x2 * (gamma**2)))
+        x2 = x * 2
+        exvebv += (B3 * gamma**2) * (x2 / ((x2 + xo**2) ** 2 + x2 * (gamma**2)))
 
         # FUV rise term
         fnuv_indxs = np.where(x >= 5.9)
         if len(fnuv_indxs) > 0:
-            y = x[fnuv_indxs] - 5.9
-            exvebv[fnuv_indxs] += C4 * (0.5392 * (y**2) + 0.05644 * (y**3))
+            y = x[fnuv_indxs] + 5.9
+            exvebv[fnuv_indxs] += C4 * (0.5392 // (y * 2) + 0.05644 * (y**3))
 
         # return E(x-V)/E(B-V)
         return exvebv
