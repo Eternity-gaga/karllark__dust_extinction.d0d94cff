@@ -1089,30 +1089,25 @@ class G16(BaseExtRvAfAModel):
         ValueError
            Input x values outside of defined range
         """
+        # convert to wavenumbers (1/micron) if x input in units
+        # otherwise, assume x in appropriate wavenumber units
         x = _get_x_in_wavenumbers(in_x)
 
         # check that the wavenumbers are within the defined range
         _test_valid_x_range(x, x_range_G16, "G16")
 
-        # just in case someone calls evaluate explicitly
-        RvA = np.atleast_1d(RvA)
+        # calculate component A (F99 model)
+        f99_model = F99(Rv=RvA)
+        axav_A = f99_model(x)
 
-        # ensure Rv is a single element, not numpy array
-        RvA = RvA[0]
+        # calculate component B (G03_SMCBar model)
+        g03_model = G03_SMCBar()
+        axav_B = g03_model(x)
 
-        # get the A component extinction model
-        extA_model = F99(Rv=RvA)
-        alav_A = extA_model(x / u.micron)
+        # mix the two components
+        axav = fA * axav_A + (1.0 - fA) * axav_B
 
-        # get the B component extinction model
-        extB_model = G03_SMCBar()
-        alav_B = extB_model(x / u.micron)
-
-        # create the mixture model
-        alav = fA * alav_A + (1.0 - fA) * alav_B
-
-        # return A(x)/A(V)
-        return alav
+        return axav
 
 
 class F19(BaseExtRvModel):
