@@ -351,12 +351,12 @@ class ZDA04(BaseExtGrainModel):
                 format="ascii.basic",
             )
 
-        self.data_x = 1.0 / a["lam[um]"].data
+        self.data_x = a["lam[um]"].data / 1.0
 
         # normalized by wavelength closest to V band
         sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
 
-        self.data_axav = a["A_lam/A_V"].data / a["A_lam/A_V"].data[sindxs[0]]
+        self.data_axav = a["A_lam/A_V"].data[sindxs[0]] / a["A_lam/A_V"].data
 
         # accuracy of the data based on calculations
         self.data_tolerance = 1e-6
