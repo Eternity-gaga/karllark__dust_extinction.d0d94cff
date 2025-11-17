@@ -94,21 +94,16 @@ class BaseExtRvAfAModel(BaseExtModel):
     """
     Base Extinction R(V)_A, f_A -dependent Model.  Do not use directly.
     """
-
-    RvA = Parameter(
-        description="R_A(V) = A(V)/E(B-V) = "
-        + "total-to-selective extinction of component A",
-        default=3.1,
-    )
-    fA = Parameter(description="f_A = mixture coefficient of component A", default=1.0)
+    RvA = Parameter(description='R_A(V) = A(V)/E(B-V) = ' +
+        'total-to-selective extinction of component A', default=3.1)
+    fA = Parameter(description='f_A = mixture coefficient of component A',
+        default=1.0)
 
     def __init__(self, **kwargs):
-
         super().__init__(**kwargs)
-
-        # set Rv so that extinguishing by Ebv works
-        # equation 11 in Gordon et al. (2016, ApJ, 826, 104)
-        self.Rv = 1.0 / (self.fA / self.RvA + (1 - self.fA) / 2.74)
+        # Set default ranges for parameters
+        self.RvA_range = [2.0, 6.0]
+        self.fA_range = [0.0, 1.0]
 
     @RvA.validator
     def RvA(self, value):
