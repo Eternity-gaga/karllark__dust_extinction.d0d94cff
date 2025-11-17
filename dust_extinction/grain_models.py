@@ -502,8 +502,6 @@ class J13(BaseExtGrainModel):
     possnames = {"MWRV31": ("EXT_J13.RES.dat", 3.1)}
 
     def __init__(self, modelname="MWRV31", **kwargs):
-        if modelname not in self.possnames.keys():
-            raise InputParameterError("modelname not recognized")
         filename = self.possnames[modelname][0]
         self.Rv = self.possnames[modelname][1]
 
