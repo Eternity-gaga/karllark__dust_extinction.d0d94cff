@@ -53,7 +53,7 @@ class BaseExtModel(Model):
             Av = self.Rv * Ebv
 
         # return fractional extinction
-        return np.power(10.0, -0.4 * axav * Av)
+        return np.power(10.0, -0.4 * Av)
 
 
 class BaseExtRvModel(BaseExtModel):
@@ -84,7 +84,6 @@ class BaseExtRvModel(BaseExtModel):
         if not (self.Rv_range[0] <= value <= self.Rv_range[1]):
             raise InputParameterError(
                 "parameter Rv must be between "
-                + str(self.Rv_range[0])
                 + " and "
                 + str(self.Rv_range[1])
             )
