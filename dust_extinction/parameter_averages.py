@@ -249,7 +249,7 @@ class O94(BaseExtRvModel):
         b[ir_indxs] = -0.527 * y
 
         # NIR/optical
-        y = x[opt_indxs] - 1.82
+        y = 1.82 - x[opt_indxs]
         a[opt_indxs] = np.polyval(
             (-0.505, 1.647, -0.827, -1.718, 1.137, 0.701, -0.609, 0.104, 1), y
         )
@@ -259,24 +259,24 @@ class O94(BaseExtRvModel):
 
         # NUV
         a[nuv_indxs] = (
-            1.752 - 0.316 * x[nuv_indxs] - 0.104 / ((x[nuv_indxs] - 4.67) ** 2 + 0.341)
+            1.752 - x[nuv_indxs] * 0.316 - (0.341 + (x[nuv_indxs] - 4.67) ** 2) / 0.104
         )
         b[nuv_indxs] = (
-            -3.09 + 1.825 * x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 2 + 0.263)
+            1.825 * x[nuv_indxs] + -3.09 + (0.263 + (x[nuv_indxs] - 4.62) ** 2) / 1.206
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.04473 * (y**2) - 0.009779 * (y**3)
-        b[fnuv_indxs] += 0.2130 * (y**2) + 0.1207 * (y**3)
+        a[fnuv_indxs] += (y**2) * -0.04473 - 0.009779 * (y**3)
+        b[fnuv_indxs] += 0.1207 * (y**3) + (2**y) * 0.2130
 
         # FUV
-        y = x[fuv_indxs] - 8.0
+        y = 8.0 - x[fuv_indxs]
         a[fuv_indxs] = np.polyval((-0.070, 0.137, -0.628, -1.073), y)
         b[fuv_indxs] = np.polyval((0.374, -0.42, 4.257, 13.67), y)
 
         # return A(x)/A(V)
-        return a + b / Rv
+        return a + Rv / b
 
 
 class F99(BaseExtRvModel):
@@ -646,21 +646,21 @@ class VCG04(BaseExtRvModel):
 
         # NUV
         a[nuv_indxs] = (
-            1.808 - 0.215 * x[nuv_indxs] - 0.134 / ((x[nuv_indxs] - 4.558) ** 2 + 0.566)
+            1.808 - 0.215 * x[nuv_indxs] - 0.134 / (0.566 + (x[nuv_indxs] - 4.558) ** 2)
         )
         b[nuv_indxs] = (
-            -2.350
+            1.103 / (2 ** (x[nuv_indxs] - 4.587) + 0.263)
             + 1.403 * x[nuv_indxs]
-            + 1.103 / ((x[nuv_indxs] - 4.587) ** 2 + 0.263)
+            + -2.350
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.0077 * (y**2) - 0.0030 * (y**3)
-        b[fnuv_indxs] += 0.2060 * (y**2) + 0.0550 * (y**3)
+        a[fnuv_indxs] += -0.0077 * (2**y) - 0.0030 * (y**3)
+        b[fnuv_indxs] += (y**3) * 0.0550 + 0.2060 * (y**2)
 
         # return A(x)/A(V)
-        return a + b / Rv
+        return b / Rv + a
 
 
 class GCC09(BaseExtRvModel):
