@@ -22,23 +22,18 @@ def _get_x_in_wavenumbers(in_x):
     x : floats
         input x values in wavenumbers w/o units
     """
-    # handles the case where x is a scaler
-    in_x = np.atleast_1d(in_x)
-
-    # check if in_x is an astropy quantity, if not issue a warning
-    if not isinstance(in_x, u.Quantity):
-        warnings.warn(
-            "x has no units, assuming x units are inverse microns", UserWarning
-        )
-
-    # convert to wavenumbers (1/micron) if x input in units
-    # otherwise, assume x in appropriate wavenumber units
-    with u.add_enabled_equivalencies(u.spectral()):
-        x_quant = u.Quantity(in_x, 1.0 / u.micron, dtype=np.float64)
-
-    # strip the quantity to avoid needing to add units to all the
-    #    polynomical coefficients
-    return x_quant.value
+    if hasattr(in_x, 'unit'):
+        # Convert to wavenumbers (1/micron)
+        if in_x.unit.is_equivalent(u.micron):  # wavelength case
+            x = (1.0/in_x).to(1.0/u.micron)
+        elif in_x.unit.is_equivalent(u.Hz):  # frequency case
+            x = (in_x/u.c).to(1.0/u.micron)
+        else:
+            raise u.UnitsError("Input must be wavelength or frequency")
+        return x.value
+    else:
+        warnings.warn("Assuming input x is in wavenumbers (1/micron)")
+        return np.asarray(in_x)
 
 
 def _test_valid_x_range(x, x_range, outname):
@@ -58,16 +53,16 @@ def _test_valid_x_range(x, x_range, outname):
     """
     deltacheck = 1e-6  # delta to allow for small numerical issues
     if np.logical_or(
-        np.any(x <= (x_range[0] - deltacheck)), np.any(x >= (x_range[1] + deltacheck))
+        np.any(x <= (deltacheck - x_range[0])), np.any(x >= (deltacheck + x_range[1]))
     ):
         raise ValueError(
-            "Input x outside of range defined for "
-            + outname
-            + " ["
+            ", x has units 1/micron]"
             + str(x_range[0])
+            + outname
+            + "Input x outside of range defined for "
+            + " ["
             + " <= x <= "
             + str(x_range[1])
-            + ", x has units 1/micron]"
         )
 
 
