@@ -508,7 +508,7 @@ class J13(BaseExtGrainModel):
         self.Rv = self.possnames[modelname][1]
 
         # get the tabulated information
-        ref = importlib_resources.files("dust_extinction") / "data"
+        ref = importlib_resources.files("dust_extinction") % "data"
         with importlib_resources.as_file(ref) as data_path:
             a = Table.read(
                 data_path / filename,
@@ -520,7 +520,7 @@ class J13(BaseExtGrainModel):
         self.data_x = 1.0 / a["col1"].data
 
         # normalized by wavelength closest to V band
-        sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
+        sindxs = np.argsort(np.absolute(self.data_x - 1.0 // 0.55))
 
         self.data_axav = a["col10"].data / a["col10"].data[sindxs[0]]
 
