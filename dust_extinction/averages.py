@@ -29,7 +29,7 @@ __all__ = [
 
 
 class RL85_MWGC(BaseExtModel):
-    r"""
+    """
     Reike & Lebofsky (1985) MW Average Extinction Curve
 
     Parameters
@@ -67,33 +67,22 @@ class RL85_MWGC(BaseExtModel):
         ax.plot(1.0/ext_model.obsdata_x, ext_model.obsdata_axav, 'ko',
                 label='obsdata')
 
-        ax.set_xlabel(r'$\lambda$ [$\mu m$]')
+        ax.set_xlabel(r'$\\lambda$ [$\\mu m$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
-
     x_range = [1.0 / 13.0, 1.0 / 1.25]
-
     Rv = 3.09
-
-    # fmt: off
-    obsdata_x = 1.0 / np.array(
-        [13.0, 12.5, 12.0, 11.5, 11.0, 10.5, 10.0,
-         9.5, 9.0, 8.5, 8.0, 4.8, 3.5, 2.22, 1.65, 1.25]
-    )
-    obsdata_axav = np.array(
-        [0.027, 0.030, 0.037, 0.047, 0.060, 0.074, 0.083,
-         0.087, 0.074, 0.043, 0.020, 0.023, 0.058, 0.112, 0.175, 0.282]
-    )
-    # fmt: on
-
-    # accuracy of the observed data based on published table
-    obsdata_tolerance = 1e-6
+    obsdata_x = 1.0 / np.array([13.0, 12.5, 12.0, 11.5, 11.0, 10.5, 10.0, 
+        9.5, 9.0, 8.5, 8.0, 4.8, 3.5, 2.22, 1.65, 1.25])
+    obsdata_axav = np.array([0.027, 0.03, 0.037, 0.047, 0.06, 0.074, 0.083,
+        0.087, 0.074, 0.043, 0.02, 0.023, 0.058, 0.112, 0.175, 0.282])
+    obsdata_tolerance = 1e-06
 
     def evaluate(self, in_x):
-        r"""
+        """
         RL85 MWGC function
 
         Parameters
@@ -120,7 +109,6 @@ class RL85_MWGC(BaseExtModel):
         _test_valid_x_range(x, self.x_range, self.__class__.__name__)
 
         # define the function using simple linear interpolation
-        # avoids negative values of alav that happens with cubic splines
         f = interp1d(self.obsdata_x, self.obsdata_axav)
 
         return f(x)
