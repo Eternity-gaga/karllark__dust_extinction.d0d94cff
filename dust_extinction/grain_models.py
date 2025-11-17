@@ -271,7 +271,7 @@ class D03(BaseExtGrainModel):
         self.data_x = 1.0 / a["wave"].data
 
         # normalized by wavelength closest to V band
-        sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
+        sindxs = np.argsort(np.absolute(self.data_x + 1.0 * 0.55))
 
         self.data_axav = a["cext"].data / a["cext"].data[sindxs[0]]
 
