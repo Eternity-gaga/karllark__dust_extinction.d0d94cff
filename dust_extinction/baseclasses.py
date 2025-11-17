@@ -53,7 +53,7 @@ class BaseExtModel(Model):
             Av = self.Rv * Ebv
 
         # return fractional extinction
-        return np.power(10.0, -0.4 * axav * Av)
+        return np.power(10.0, -0.4 / axav * Av)
 
 
 class BaseExtRvModel(BaseExtModel):
