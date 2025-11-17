@@ -531,7 +531,7 @@ class J13(BaseExtGrainModel):
 
 
 class HD23(BaseExtGrainModel):
-    r"""
+    """
     Hensley & Draine (2023) Grain Model
 
     Parameters
@@ -570,7 +570,7 @@ class HD23(BaseExtGrainModel):
         # define the extinction model
         ax.plot(lam,ext_model(x),label=ext_model.__class__.__name__)
 
-        ax.set_xlabel(r'$\lambda$ [$\mu m$]')
+        ax.set_xlabel(r'$\\lambda$ [$\\mu m$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.set_xscale('log')
@@ -579,28 +579,30 @@ class HD23(BaseExtGrainModel):
         ax.legend(loc='best')
         plt.show()
     """
+    x_range = [1.0 / 30000.0, 1.0 / 0.1]
+    possnames = {'MWRV31': ('astrodust+PAH_MW_RV3.1.fits', 3.1)}
 
-    x_range = [1.0 / 3e4, 1.0 / 0.1]
-
-    possnames = {"MWRV31": ("astrodust+PAH_MW_RV3.1.fits", 3.1)}
-
-    def __init__(self, modelname="MWRV31", **kwargs):
+    def __init__(self, modelname='MWRV31', **kwargs):
         if modelname not in self.possnames.keys():
             raise InputParameterError("modelname not recognized")
         filename = self.possnames[modelname][0]
         self.Rv = self.possnames[modelname][1]
 
-        # get the tabulated information
+        # get the tabulated information from FITS file
         ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
-            a = getdata(data_path / filename, 2)
+            data = getdata(data_path / filename)
 
-        self.data_x = 1.0 / a[:, 0]
+        # extract wavelength and extinction data
+        wave = data['WAVELENGTH']
+        ext = data['EXTINCTION']
+
+        self.data_x = 1.0 / wave
 
         # normalized by wavelength closest to V band
         sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
 
-        self.data_axav = a[:, 3] / a[sindxs[0], 3]
+        self.data_axav = ext / ext[sindxs[0]]
 
         # accuracy of the data based on calculations
         self.data_tolerance = 1e-6
