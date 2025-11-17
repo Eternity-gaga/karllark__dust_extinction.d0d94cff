@@ -453,7 +453,7 @@ class G03_SMCBar(BaseExtModel):
 
 
 class G03_LMCAvg(BaseExtModel):
-    r"""
+    """
     Gordon et al (2003) LMCAvg Average Extinction Curve
 
     Parameters
@@ -491,34 +491,21 @@ class G03_LMCAvg(BaseExtModel):
         ax.plot(ext_model.obsdata_x, ext_model.obsdata_axav, 'ko',
                 label='obsdata')
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
-
     x_range = [0.3, 10.0]
-
     Rv = 3.41
-
-    # fmt: off
-    obsdata_x = np.array(
-        [0.455, 0.606, 0.800, 1.818, 2.273, 2.703, 3.375, 3.625,
-         3.875, 4.125, 4.375, 4.625, 4.875, 5.125, 5.375, 5.625,
-         5.875, 6.125, 6.375, 6.625, 6.875, 7.125, 7.375, 7.625,
-         7.875, 8.125]
-    )
-    obsdata_axav = np.array(
-        [0.100, 0.186, 0.257, 1.000, 1.293, 1.518, 1.786, 1.969,
-         2.149, 2.391, 2.771, 2.967, 2.846, 2.646, 2.565, 2.566,
-         2.598, 2.607, 2.668, 2.787, 2.874, 2.983, 3.118, 3.231,
-         3.374, 3.366]
-    )
-    # fmt: on
-
-    # accuracy of the observed data based on published table
-    obsdata_tolerance = 6e-2
+    obsdata_x = np.array([0.455, 0.606, 0.8, 1.818, 2.273, 2.703, 3.375, 
+        3.625, 3.875, 4.125, 4.375, 4.625, 4.875, 5.125, 5.375, 5.625, 
+        5.875, 6.125, 6.375, 6.625, 6.875, 7.125, 7.375, 7.625, 7.875, 8.125])
+    obsdata_axav = np.array([0.1, 0.186, 0.257, 1.0, 1.293, 1.518, 1.786, 
+        1.969, 2.149, 2.391, 2.771, 2.967, 2.846, 2.646, 2.565, 2.566, 
+        2.598, 2.607, 2.668, 2.787, 2.874, 2.983, 3.118, 3.231, 3.374, 3.366])
+    obsdata_tolerance = 0.06
 
     def evaluate(self, in_x):
         """
@@ -550,9 +537,7 @@ class G03_LMCAvg(BaseExtModel):
         gamma = 0.934
 
         optnir_axav_x = 1.0 / np.array([2.198, 1.65, 1.25, 0.55, 0.44, 0.37])
-        # value at 2.198 changed to provide smooth interpolation
-        # as noted in Gordon et al. (2016, ApJ, 826, 104) for SMCBar
-        optnir_axav_y = [0.10, 0.186, 0.257, 1.000, 1.293, 1.518]
+        optnir_axav_y = [0.1, 0.186, 0.257, 1.0, 1.293, 1.518]
 
         # return A(x)/A(V)
         return _curve_F99_method(
