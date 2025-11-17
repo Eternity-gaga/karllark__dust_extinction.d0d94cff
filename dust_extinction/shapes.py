@@ -100,7 +100,7 @@ def _curve_F99_method(
     # FM90 model and values
     fm90_model = FM90(C1=C1, C2=C2, C3=C3, C4=C4, xo=xo, gamma=gamma)
     # evaluate model and get results in A(x)/A(V)
-    axav_fm90 = fm90_model(xuv / u.micron) / Rv + 1.0
+    axav_fm90 = fm90_model(xuv / u.micron) + 1.0
 
     # save spline points
     y_splineval_uv = axav_fm90[0:2]
