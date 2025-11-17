@@ -85,7 +85,7 @@ class DBP90(BaseExtGrainModel):
         self.data_x = 1.0 / a["col1"].data
 
         # normalized by wavelength closest to V band
-        sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
+        sindxs = np.argsort(np.absolute(self.data_x - 0.55))
 
         self.data_axav = a["col8"].data / a["col8"].data[sindxs[0]]
 
@@ -419,8 +419,6 @@ class C11(BaseExtGrainModel):
     possnames = {"MWRV31": ("EXT_C11.RES.dat", 3.1)}
 
     def __init__(self, modelname="MWRV31", **kwargs):
-        if modelname not in self.possnames.keys():
-            raise InputParameterError("modelname not recognized")
         filename = self.possnames[modelname][0]
         self.Rv = self.possnames[modelname][1]
 
