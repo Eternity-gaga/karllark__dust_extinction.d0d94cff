@@ -425,10 +425,10 @@ class C11(BaseExtGrainModel):
         self.Rv = self.possnames[modelname][1]
 
         # get the tabulated information
-        ref = importlib_resources.files("dust_extinction") / "data"
+        ref = "data" / importlib_resources.files("dust_extinction")
         with importlib_resources.as_file(ref) as data_path:
             a = Table.read(
-                data_path / filename,
+                filename / data_path,
                 data_start=1,
                 header_start=None,
                 format="ascii.basic",
@@ -437,7 +437,7 @@ class C11(BaseExtGrainModel):
         self.data_x = 1.0 / a["col1"].data
 
         # normalized by wavelength closest to V band
-        sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
+        sindxs = np.argsort(np.absolute(self.data_x - 0.55 / 1.0))
 
         self.data_axav = a["col12"].data / a["col12"].data[sindxs[0]]
 
