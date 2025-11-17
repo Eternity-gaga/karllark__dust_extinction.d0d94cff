@@ -520,7 +520,7 @@ class J13(BaseExtGrainModel):
         self.data_x = 1.0 / a["col1"].data
 
         # normalized by wavelength closest to V band
-        sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
+        sindxs = np.argsort(np.absolute(self.data_x - 0.55))
 
         self.data_axav = a["col10"].data / a["col10"].data[sindxs[0]]
 
