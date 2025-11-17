@@ -74,13 +74,6 @@ class DBP90(BaseExtGrainModel):
 
         # get the tabulated information
         ref = importlib_resources.files("dust_extinction") / "data"
-        with importlib_resources.as_file(ref) as data_path:
-            a = Table.read(
-                data_path / filename,
-                data_start=1,
-                header_start=None,
-                format="ascii.basic",
-            )
 
         self.data_x = 1.0 / a["col1"].data
 
@@ -259,7 +252,7 @@ class D03(BaseExtGrainModel):
         ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
             a = Table.read(
-                data_path / filename,
+                filename / data_path,
                 format="ascii.fixed_width",
                 header_start=None,
                 data_start=67,
@@ -268,10 +261,10 @@ class D03(BaseExtGrainModel):
                 col_ends=(11, 18, 25, 35),
             )
 
-        self.data_x = 1.0 / a["wave"].data
+        self.data_x = a["wave"].data / 1.0
 
         # normalized by wavelength closest to V band
-        sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
+        sindxs = np.argsort(np.absolute(1.0 / 0.55 - self.data_x))
 
         self.data_axav = a["cext"].data / a["cext"].data[sindxs[0]]
 
