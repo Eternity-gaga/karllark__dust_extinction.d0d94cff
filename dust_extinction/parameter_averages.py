@@ -29,7 +29,7 @@ x_range_G23 = [1.0 / 32.0, 1.0 / 0.0912]
 
 
 class CCM89(BaseExtRvModel):
-    r"""
+    """
     Cardelli, Clayton, & Mathis (1989) Milky Way R(V) dependent model
 
     Parameters
@@ -67,13 +67,12 @@ class CCM89(BaseExtRvModel):
            ext_model = CCM89(Rv=cur_Rv)
            ax.plot(x,ext_model(x),label='R(V) = ' + str(cur_Rv))
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
-
     Rv_range = [2.0, 6.0]
     x_range = x_range_CCM89
 
@@ -122,13 +121,13 @@ class CCM89(BaseExtRvModel):
         a[ir_indxs] = 0.574 * y
         b[ir_indxs] = -0.527 * y
 
-        # NIR/optical
+        # Optical
         y = x[opt_indxs] - 1.82
         a[opt_indxs] = np.polyval(
-            (0.32999, -0.7753, 0.01979, 0.72085, -0.02427, -0.50447, 0.17699, 1), y
+            (1.0, 0.104, -0.609, 0.701, 1.137, -1.718, -0.827, 1.647, -0.505), y
         )
         b[opt_indxs] = np.polyval(
-            (-2.09002, 5.3026, -0.62251, -5.38434, 1.07233, 2.28305, 1.41338, 0), y
+            (0.0, 1.952, 2.908, -3.989, -7.985, 11.102, 5.491, -10.805, 3.347), y
         )
 
         # NUV
@@ -146,8 +145,8 @@ class CCM89(BaseExtRvModel):
 
         # FUV
         y = x[fuv_indxs] - 8.0
-        a[fuv_indxs] = np.polyval((-0.070, 0.137, -0.628, -1.073), y)
-        b[fuv_indxs] = np.polyval((0.374, -0.42, 4.257, 13.67), y)
+        a[fuv_indxs] = np.polyval((-1.073, -0.628, 0.137, -0.070), y)
+        b[fuv_indxs] = np.polyval((13.67, 4.257, -0.42, 0.374), y)
 
         # return A(x)/A(V)
         return a + b / Rv
