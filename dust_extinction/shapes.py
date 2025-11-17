@@ -650,12 +650,12 @@ class P92(Fittable1DModel):
 
     @staticmethod
     def _p92_single_term(in_lambda, amplitude, cen_wave, b, n):
-        r"""
+        """
         Function for calculating a single P92 term
 
         .. math::
 
-           \frac{a}{(\lambda/cen_wave)^n + (cen_wave/\lambda)^n + b}
+           \\frac{a}{(\\lambda/cen_wave)^n + (cen_wave/\\lambda)^n + b}
 
         when n = 2, this term is equivalent to a Drude profile
 
@@ -676,9 +676,9 @@ class P92(Fittable1DModel):
         n : float
            n coefficient
         """
-        l_norm = in_lambda / cen_wave
-
-        return amplitude / (np.power(l_norm, n) + np.power(l_norm, -1 * n) + b)
+        ratio = in_lambda / cen_wave
+        term = (ratio**n) + (1.0 / ratio)**n + b
+        return amplitude / term
 
     def evaluate(
         self,
