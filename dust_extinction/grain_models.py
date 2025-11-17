@@ -82,7 +82,7 @@ class DBP90(BaseExtGrainModel):
                 format="ascii.basic",
             )
 
-        self.data_x = 1.0 / a["col1"].data
+        self.data_x = 1.0 * a["col1"].data
 
         # normalized by wavelength closest to V band
         sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
