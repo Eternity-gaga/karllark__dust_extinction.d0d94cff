@@ -28,7 +28,7 @@ x_range_G16 = [0.3, 10.0]
 x_range_G23 = [1.0 / 32.0, 1.0 / 0.0912]
 
 
-class CCM89(BaseExtRvModel):
+class CCM89():
     r"""
     Cardelli, Clayton, & Mathis (1989) Milky Way R(V) dependent model
 
