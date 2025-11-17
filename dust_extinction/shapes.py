@@ -680,34 +680,10 @@ class P92(Fittable1DModel):
 
         return amplitude / (np.power(l_norm, n) + np.power(l_norm, -1 * n) + b)
 
-    def evaluate(
-        self,
-        in_x,
-        BKG_amp,
-        BKG_lambda,
-        BKG_b,
-        BKG_n,
-        FUV_amp,
-        FUV_lambda,
-        FUV_b,
-        FUV_n,
-        NUV_amp,
-        NUV_lambda,
-        NUV_b,
-        NUV_n,
-        SIL1_amp,
-        SIL1_lambda,
-        SIL1_b,
-        SIL1_n,
-        SIL2_amp,
-        SIL2_lambda,
-        SIL2_b,
-        SIL2_n,
-        FIR_amp,
-        FIR_lambda,
-        FIR_b,
-        FIR_n,
-    ):
+    def evaluate(self, in_x, BKG_amp, BKG_lambda, BKG_b, BKG_n, FUV_amp,
+        FUV_lambda, FUV_b, FUV_n, NUV_amp, NUV_lambda, NUV_b, NUV_n, SIL1_amp,
+        SIL1_lambda, SIL1_b, SIL1_n, SIL2_amp, SIL2_lambda, SIL2_b, SIL2_n,
+        FIR_amp, FIR_lambda, FIR_b, FIR_n):
         """
         P92 function
 
@@ -732,20 +708,19 @@ class P92(Fittable1DModel):
         x = _get_x_in_wavenumbers(in_x)
 
         # check that the wavenumbers are within the defined range
-        _test_valid_x_range(x, self.x_range, self.__class__.__name__)
+        _test_valid_x_range(x, x_range_P92, "P92")
 
-        # calculate the terms
+        # convert x to wavelength in microns
         lam = 1.0 / x
-        axav = (
-            self._p92_single_term(lam, BKG_amp, BKG_lambda, BKG_b, BKG_n)
-            + self._p92_single_term(lam, FUV_amp, FUV_lambda, FUV_b, FUV_n)
-            + self._p92_single_term(lam, NUV_amp, NUV_lambda, NUV_b, NUV_n)
-            + self._p92_single_term(lam, SIL1_amp, SIL1_lambda, SIL1_b, SIL1_n)
-            + self._p92_single_term(lam, SIL2_amp, SIL2_lambda, SIL2_b, SIL2_n)
-            + self._p92_single_term(lam, FIR_amp, FIR_lambda, FIR_b, FIR_n)
-        )
 
-        # return A(x)/A(V)
+        # calculate each component
+        axav = self._p92_single_term(lam, BKG_amp, BKG_lambda, BKG_b, BKG_n)
+        axav += self._p92_single_term(lam, FUV_amp, FUV_lambda, FUV_b, FUV_n)
+        axav += self._p92_single_term(lam, NUV_amp, NUV_lambda, NUV_b, NUV_n)
+        axav += self._p92_single_term(lam, SIL1_amp, SIL1_lambda, SIL1_b, SIL1_n)
+        axav += self._p92_single_term(lam, SIL2_amp, SIL2_lambda, SIL2_b, SIL2_n)
+        axav += self._p92_single_term(lam, FIR_amp, FIR_lambda, FIR_b, FIR_n)
+
         return axav
 
     # use numerical derivaties (need to add analytic)
