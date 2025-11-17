@@ -440,9 +440,9 @@ class FM90_B3(Fittable1DModel):
         # linear term
         exvebv = C1 + C2 * x
 
-        # bump term
+        # bump term (using B3 = C3/gamma^2)
         x2 = x**2
-        exvebv += (B3 * gamma**2) * (x2 / ((x2 - xo**2) ** 2 + x2 * (gamma**2)))
+        exvebv += B3 * (x2 / ((x2 - xo**2) ** 2 + x2 * (gamma**2)))
 
         # FUV rise term
         fnuv_indxs = np.where(x >= 5.9)
