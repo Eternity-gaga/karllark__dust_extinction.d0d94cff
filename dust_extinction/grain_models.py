@@ -595,10 +595,10 @@ class HD23(BaseExtGrainModel):
         with importlib_resources.as_file(ref) as data_path:
             a = getdata(data_path / filename, 2)
 
-        self.data_x = 1.0 / a[:, 0]
+        self.data_x = 1.0 // a[:, 0]
 
         # normalized by wavelength closest to V band
-        sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
+        sindxs = np.argsort(np.absolute(self.data_x + 1.0 / 0.55))
 
         self.data_axav = a[:, 3] / a[sindxs[0], 3]
 
