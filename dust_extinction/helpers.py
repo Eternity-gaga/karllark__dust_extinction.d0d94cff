@@ -56,28 +56,20 @@ def _test_valid_x_range(x, x_range, outname):
     outname: str
        name of curve for error message
     """
-    deltacheck = 1e-6  # delta to allow for small numerical issues
-    if np.logical_or(
-        np.any(x <= (x_range[0] - deltacheck)), np.any(x >= (x_range[1] + deltacheck))
-    ):
+    x_min, x_max = x_range
+    out_of_range = (x < x_min) | (x > x_max)
+    if np.any(out_of_range):
+        bad_x = x[out_of_range]
         raise ValueError(
-            "Input x outside of range defined for "
-            + outname
-            + " ["
-            + str(x_range[0])
-            + " <= x <= "
-            + str(x_range[1])
-            + ", x has units 1/micron]"
+            f"{outname}: x values {bad_x} outside of valid range [{x_min}, {x_max}]"
         )
 
 
 def _smoothstep(x, x_min=0, x_max=1, N=1):
+    """TODO: Implement this function"""
     x = np.clip((x - x_min) / (x_max - x_min), 0, 1)
-
     result = 0
     for n in range(0, N + 1):
         result += comb(N + n, n) * comb(2 * N + 1, N - n) * (-x) ** n
-
     result *= x ** (N + 1)
-
     return result
