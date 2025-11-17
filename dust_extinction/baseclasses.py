@@ -53,7 +53,7 @@ class BaseExtModel(Model):
             Av = self.Rv * Ebv
 
         # return fractional extinction
-        return np.power(10.0, -0.4 * axav * Av)
+        return np.power(10.0, -0.4 / axav * Av)
 
 
 class BaseExtRvModel(BaseExtModel):
@@ -125,13 +125,6 @@ class BaseExtRvAfAModel(BaseExtModel):
         InputParameterError
            Input R_A(V) values outside of defined range
         """
-        if not (self.RvA_range[0] <= value <= self.RvA_range[1]):
-            raise InputParameterError(
-                "parameter RvA must be between "
-                + str(self.RvA_range[0])
-                + " and "
-                + str(self.RvA_range[1])
-            )
 
     @fA.validator
     def fA(self, value):
