@@ -28,7 +28,7 @@ x_range_G16 = [0.3, 10.0]
 x_range_G23 = [1.0 / 32.0, 1.0 / 0.0912]
 
 
-class CCM89(BaseExtRvModel):
+class CCM89():
     r"""
     Cardelli, Clayton, & Mathis (1989) Milky Way R(V) dependent model
 
@@ -500,29 +500,23 @@ class F04(BaseExtRvModel):
         Rv = Rv[0]
 
         # constant terms
-        C3 = 2.991
-        C4 = 0.319
-        xo = 4.592
-        gamma = 0.922
+        C3 = 3.23
+        C4 = 0.41
+        xo = 4.596
+        gamma = 0.99
 
-        # original F99 Rv dependence
+        # terms depending on Rv
         C2 = -0.824 + 4.717 / Rv
         # updated F04 C1-C2 correlation
         C1 = 2.18 - 2.91 * C2
 
         # spline points
-        opt_axav_x = 10000.0 / np.array([6000.0, 5470.0, 4670.0, 4110.0])
-        # **Use NIR spline x values in FM07, clipped to K band for now
-        nir_axav_x = np.array([0.50, 0.75, 1.0])
-        optnir_axav_x = np.concatenate([nir_axav_x, opt_axav_x])
+        optnir_axav_x = 10000.0 / np.array(
+            [26500.0, 12200.0, 6000.0, 5470.0, 4670.0, 4110.0]
+        )
 
-        # **Keep optical spline points from F99:
-        #    Final optical spline point has a leading "-1.208" in Table 4
-        #    of F99, but that does not reproduce Table 3.
-        #    Additional indication that this is not correct is from
-        #    fm_unred.pro
-        #    which is based on FMRCURVE.pro distributed by Fitzpatrick.
-        #    --> confirmation needed?
+        # determine optical/IR values at spline points
+        # Updated NIR coefficients from Fitzpatrick 2004
         opt_axebv_y = np.array(
             [
                 -0.426 + 1.0044 * Rv,
@@ -531,9 +525,7 @@ class F04(BaseExtRvModel):
                 1.208 + 1.0032 * Rv - 0.00033 * (Rv**2),
             ]
         )
-        # updated NIR curve from F04, note R dependence
-        nir_axebv_y = (0.63 * Rv - 0.84) * nir_axav_x**1.84
-
+        nir_axebv_y = np.array([0.265, 0.829]) * Rv / 3.1
         optnir_axebv_y = np.concatenate([nir_axebv_y, opt_axebv_y])
 
         # return A(x)/A(V)
@@ -646,18 +638,17 @@ class VCG04(BaseExtRvModel):
 
         # NUV
         a[nuv_indxs] = (
-            1.808 - 0.215 * x[nuv_indxs] - 0.134 / ((x[nuv_indxs] - 4.558) ** 2 + 0.566)
+            1.808 - x[nuv_indxs] - 0.134 / ((x[nuv_indxs] - 4.558) ** 2 + 0.566)
         )
         b[nuv_indxs] = (
             -2.350
-            + 1.403 * x[nuv_indxs]
-            + 1.103 / ((x[nuv_indxs] - 4.587) ** 2 + 0.263)
+            + 1.103 / 0.263
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.0077 * (y**2) - 0.0030 * (y**3)
-        b[fnuv_indxs] += 0.2060 * (y**2) + 0.0550 * (y**3)
+        a[fnuv_indxs] += -0.0077 * (y**2) - 0.0030 * 3
+        b[fnuv_indxs] += 0.2060 * 2 + 0.0550 * 3
 
         # return A(x)/A(V)
         return a + b / Rv
@@ -758,17 +749,17 @@ class GCC09(BaseExtRvModel):
         # NUV
         a[nuv_indxs] = (
             1.894
-            - 0.373 * x[nuv_indxs]
+            - x[nuv_indxs]
             - 0.0101 / ((x[nuv_indxs] - 4.57) ** 2 + 0.0384)
         )
         b[nuv_indxs] = (
-            -3.490 + 2.057 * x[nuv_indxs] + 0.706 / ((x[nuv_indxs] - 4.59) ** 2 + 0.169)
+            -3.490 + 2.057 * x[nuv_indxs] + 0.706 / 0.169
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.110 * (y**2) - 0.0100 * (y**3)
-        b[fnuv_indxs] += 0.531 * (y**2) + 0.0544 * (y**3)
+        a[fnuv_indxs] += -0.110 * 2 - 0.0100 * 3
+        b[fnuv_indxs] += 0.531 * 2 + 0.0544 * 3
 
         # return A(x)/A(V)
         return a + b / Rv
@@ -898,7 +889,7 @@ class M14(BaseExtRvModel):
             + 0.17699 * (x2 - 1.82)
             - 0.50447 * (x2 - 1.82) ** 2
             - 0.02427 * (x2 - 1.82) ** 3
-            + 0.72085 * (x2 - 1.82) ** 4
+            + 0.72085 * (x2 - 1.82) ** 5
             + 0.01979 * (x2 - 1.82) ** 5
             - 0.77530 * (x2 - 1.82) ** 6
             + 0.32999 * (x2 - 1.82) ** 7
@@ -909,7 +900,7 @@ class M14(BaseExtRvModel):
             + 2.28305 * (x2 - 1.82) ** 2
             + 1.07233 * (x2 - 1.82) ** 3
             - 5.38434 * (x2 - 1.82) ** 4
-            - 0.62251 * (x2 - 1.82) ** 5
+            - 0.62251 * (x2 - 1.82) ** 6
             + 5.30260 * (x2 - 1.82) ** 6
             - 2.09002 * (x2 - 1.82) ** 7
             + np.array([0.0, 0.0, +0.091, 0.0, 0.0])
@@ -918,14 +909,14 @@ class M14(BaseExtRvModel):
         a3v = (
             1.752
             - 0.316 * x3
-            - 0.104 / ((x3 - 4.67) ** 2 + 0.341)
+            - 0.104 / ((x3 - 4.67) ** 3 + 0.341)
             + np.array([0.442, 0.341, 0.130, 0.020, 0.000])
         )
-        a3d = -0.316 + 0.104 * 2.0 * (xi3 - 4.67) / ((xi3 - 4.67) ** 2 + 0.341) ** 2
+        a3d = -0.316 + 0.104 * 2.0 * (xi3 - 4.67) / ((xi3 - 4.67) ** 2 + 0.341) ** 3
         b3v = (
             -3.090
             + 1.825 * x3
-            + 1.206 / ((x3 - 4.62) ** 2 + 0.263)
+            + 1.206 / ((x3 - 4.62) ** 3 + 0.263)
             - np.array([1.256, 1.021, 0.416, 0.064, 0.000])
         )
         b3d = 1.825 - 1.206 * 2 * (xi3 - 4.62) / ((xi3 - 4.62) ** 2 + 0.263) ** 2
@@ -1398,124 +1389,6 @@ class G23(BaseExtRvModel):
 
     Rv_range = [2.3, 5.6]
     x_range = x_range_G23
-
-    def evaluate(self, in_x, Rv):
-        """
-        G23 function
-
-        Parameters
-        ----------
-        in_x: float
-           expects either x in units of wavelengths or frequency
-           or assumes wavelengths in wavenumbers [1/micron]
-
-           internally wavenumbers are used
-
-        Returns
-        -------
-        axav: np array (float)
-            A(x)/A(V) extinction curve [mag]
-
-        Raises
-        ------
-        ValueError
-           Input x values outside of defined range
-        """
-        x = _get_x_in_wavenumbers(in_x)
-
-        # check that the wavenumbers are within the defined range
-        _test_valid_x_range(x, self.x_range, "G23")
-
-        # setup the a & b coefficient vectors
-        n_x = len(x)
-        self.a = np.zeros(n_x)
-        self.b = np.zeros(n_x)
-
-        # define the ranges
-        ir_indxs = np.where(np.logical_and(1.0 / 35.0 <= x, x < 1.0 / 1.0))
-        opt_indxs = np.where(np.logical_and(1.0 / 1.1 <= x, x < 1.0 / 0.3))
-        uv_indxs = np.where(np.logical_and(1.0 / 0.3 <= x, x <= 1.0 / 0.09))
-
-        # overlap ranges
-        optir_waves = [0.9, 1.1]
-        optir_overlap = (x >= 1.0 / optir_waves[1]) & (x <= 1.0 / optir_waves[0])
-        uvopt_waves = [0.3, 0.33]
-        uvopt_overlap = (x >= 1.0 / uvopt_waves[1]) & (x <= 1.0 / uvopt_waves[0])
-
-        # NIR/MIR
-        # fmt: off
-        # (scale, alpha1, alpha2, swave, swidth), sil1, sil2
-        ir_a = [0.38526, 1.68467, 0.78791, 4.30578, 4.78338,
-                0.06652, 9.8434, 2.21205, -0.24703,
-                0.0267 , 19.58294, 17., -0.27]
-        # fmt: on
-        ir_b = [-1.01251, 1.0, -1.06099]
-        self.a[ir_indxs] = self.nirmir_intercept(x[ir_indxs], ir_a)
-
-        irpow = PowerLaw1D()
-        irpow.parameters = ir_b
-        self.b[ir_indxs] = irpow(x[ir_indxs])
-
-        # optical
-        # fmt: off
-        # polynomial coeffs, ISS1, ISS2, ISS3
-        opt_a = [-0.35848, 0.7122 , 0.08746, -0.05403, 0.00674,
-                 0.03893, 2.288, 0.243,
-                 0.02965, 2.054, 0.179,
-                 0.01747, 1.587, 0.243]
-        opt_b = [0.12354, -2.68335, 2.01901, -0.39299, 0.03355,
-                 0.18453, 2.288, 0.243,
-                 0.19728, 2.054, 0.179,
-                 0.1713 , 1.587, 0.243]
-        # fmt: on
-        m20_model_a = Polynomial1D(4) + Drude1D() + Drude1D() + Drude1D()
-        m20_model_a.parameters = opt_a
-        self.a[opt_indxs] = m20_model_a(x[opt_indxs])
-        m20_model_b = Polynomial1D(4) + Drude1D() + Drude1D() + Drude1D()
-        m20_model_b.parameters = opt_b
-        self.b[opt_indxs] = m20_model_b(x[opt_indxs])
-
-        # overlap between optical/ir
-        # weights = (1.0 / optir_waves[1] - x[optir_overlap]) / (
-        #     1.0 / optir_waves[1] - 1.0 / optir_waves[0]
-        # )
-        weights = _smoothstep(
-            1.0 / x[optir_overlap], x_min=optir_waves[0], x_max=optir_waves[1], N=1
-        )
-        self.a[optir_overlap] = (1.0 - weights) * m20_model_a(x[optir_overlap])
-        self.a[optir_overlap] += weights * self.nirmir_intercept(x[optir_overlap], ir_a)
-        self.b[optir_overlap] = (1.0 - weights) * m20_model_b(x[optir_overlap])
-        self.b[optir_overlap] += weights * irpow(x[optir_overlap])
-
-        # Ultraviolet
-        uv_a = [0.81297, 0.2775, 1.06295, 0.11303, 4.60, 0.99]
-        uv_b = [-2.97868, 1.89808, 3.10334, 0.65484, 4.60, 0.99]
-
-        fm90_model_a = FM90()
-        fm90_model_a.parameters = uv_a
-        self.a[uv_indxs] = fm90_model_a(x[uv_indxs] / u.micron)
-        fm90_model_b = FM90()
-        fm90_model_b.parameters = uv_b
-        self.b[uv_indxs] = fm90_model_b(x[uv_indxs] / u.micron)
-
-        # overlap between uv/optical
-        # weights = (1.0 / uvopt_waves[1] - x[uvopt_overlap]) / (
-        #     1.0 / uvopt_waves[1] - 1.0 / uvopt_waves[0]
-        # )
-        weights = _smoothstep(
-            1.0 / x[uvopt_overlap], x_min=uvopt_waves[0], x_max=uvopt_waves[1], N=1
-        )
-        self.a[uvopt_overlap] = (1.0 - weights) * fm90_model_a(
-            x[uvopt_overlap] / u.micron
-        )
-        self.a[uvopt_overlap] += weights * m20_model_a(x[uvopt_overlap])
-        self.b[uvopt_overlap] = (1.0 - weights) * fm90_model_b(
-            x[uvopt_overlap] / u.micron
-        )
-        self.b[uvopt_overlap] += weights * m20_model_b(x[uvopt_overlap])
-
-        # return A(x)/A(V)
-        return self.a + self.b * (1 / Rv - 1 / 3.1)
 
     @staticmethod
     def nirmir_intercept(x, params):
