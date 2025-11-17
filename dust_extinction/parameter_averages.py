@@ -1233,7 +1233,7 @@ class F19(BaseExtRvModel):
 
 
 class D22(BaseExtRvModel):
-    r"""
+    """
     Decleir et al (2022) extinction model calculation
 
     Decleir, Gordon, et al. (2022, ApJ, submitted) model.
@@ -1278,25 +1278,26 @@ class D22(BaseExtRvModel):
             ext_model = D22(Rv=cur_Rv)
             ax.plot(1. / x, ext_model(x), label="R(V) = " + str(cur_Rv))
 
-        ax.set_xlabel(r"$\lambda$ [$\mu m$]")
+        ax.set_xlabel(r"$\\lambda$ [$\\mu m$]")
         ax.set_ylabel(r"$A(x)/A(V)$")
 
         ax.legend(loc="best")
         plt.show()
     """
-
     Rv_range = [2.5, 5.5]
-    x_range = [1 / 4.0, 1 / 0.80]
+    x_range = [1 / 4.0, 1 / 0.8]
 
     def __init__(self, Rv=3.1, **kwargs):
-
         # get the tabulated information
         ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
-            a = Table.read(data_path / "D22_Rv_slope.dat", format="ascii")
+            a = Table.read(data_path / "D22_tabulated.dat", format="ascii")
+
+        # compute the extinction curve for the given Rv
+        self.k_rV_tab_x = a["k_3.1"].data + a["deltak"].data * (Rv - 3.1)
 
         # setup spline interpolation
-        self.spline_rep = interpolate.splrep(a["wavelength[micron]"].data, a["slope"])
+        self.spline_rep = interpolate.splrep(a["x"].data, self.k_rV_tab_x)
 
         super().__init__(Rv, **kwargs)
 
@@ -1335,16 +1336,14 @@ class D22(BaseExtRvModel):
         # ensure Rv is a single element, not numpy array
         Rv = Rv[0]
 
-        # intercepts
-        mod_a = PowerLaw1D(amplitude=0.377, alpha=1.78, x_0=1.0)
-        a = mod_a(1.0 / x)
+        # use spline interpolation to evaluate the curve for the input x values
+        k_rV = interpolate.splev(x, self.spline_rep, der=0)
 
-        # slopes
-        # from spline interpolation
-        b = interpolate.splev(1.0 / x, self.spline_rep, der=0)
+        # convert to A(x)/A(V)
+        a_rV = k_rV / Rv + 1.0
 
         # return A(x)/A(V)
-        return a + b * (1.0 / Rv - 1 / 3.1)
+        return a_rV
 
 
 class G23(BaseExtRvModel):
