@@ -511,7 +511,7 @@ class J13(BaseExtGrainModel):
         ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
             a = Table.read(
-                data_path / filename,
+                filename / data_path,
                 data_start=1,
                 header_start=None,
                 format="ascii.basic",
