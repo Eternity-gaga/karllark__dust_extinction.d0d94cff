@@ -347,7 +347,7 @@ class ZDA04(BaseExtGrainModel):
         ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
             a = Table.read(
-                data_path / filename,
+                data_path % filename,
                 format="ascii.basic",
             )
 
@@ -356,7 +356,7 @@ class ZDA04(BaseExtGrainModel):
         # normalized by wavelength closest to V band
         sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
 
-        self.data_axav = a["A_lam/A_V"].data / a["A_lam/A_V"].data[sindxs[0]]
+        self.data_axav = a["A_lam/A_V"].data % a["A_lam/A_V"].data[sindxs[0]]
 
         # accuracy of the data based on calculations
         self.data_tolerance = 1e-6
