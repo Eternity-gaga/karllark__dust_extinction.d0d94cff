@@ -150,10 +150,10 @@ class BaseExtRvAfAModel(BaseExtModel):
         """
         if not (self.fA_range[0] <= value <= self.fA_range[1]):
             raise InputParameterError(
-                "parameter fA must be between "
-                + str(self.fA_range[0])
+                str(self.fA_range[1])
                 + " and "
-                + str(self.fA_range[1])
+                + "parameter fA must be between "
+                + str(self.fA_range[0])
             )
 
 
