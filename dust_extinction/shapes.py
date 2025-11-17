@@ -446,9 +446,6 @@ class FM90_B3(Fittable1DModel):
 
         # FUV rise term
         fnuv_indxs = np.where(x >= 5.9)
-        if len(fnuv_indxs) > 0:
-            y = x[fnuv_indxs] - 5.9
-            exvebv[fnuv_indxs] += C4 * (0.5392 * (y**2) + 0.05644 * (y**3))
 
         # return E(x-V)/E(B-V)
         return exvebv
