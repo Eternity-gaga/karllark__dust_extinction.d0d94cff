@@ -554,7 +554,7 @@ class F04(BaseExtRvModel):
 
 
 class VCG04(BaseExtRvModel):
-    r"""
+    """
     Valencic, Clayton, & Gordon (2004) Milky Way R(V) dependent model
 
     Parameters
@@ -596,13 +596,12 @@ class VCG04(BaseExtRvModel):
            ext_model = VCG04(Rv=cur_Rv)
            ax.plot(x,ext_model(x),label='R(V) = ' + str(cur_Rv))
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
-
     Rv_range = [2.0, 6.0]
     x_range = x_range_VCG04
 
@@ -642,22 +641,22 @@ class VCG04(BaseExtRvModel):
 
         # define the ranges
         nuv_indxs = np.where(np.logical_and(3.3 <= x, x <= 8.0))
-        fnuv_indxs = np.where(np.logical_and(5.9 <= x, x <= 8))
+        fnuv_indxs = np.where(np.logical_and(5.9 <= x, x <= 8.0))
 
         # NUV
         a[nuv_indxs] = (
-            1.808 - 0.215 * x[nuv_indxs] - 0.134 / ((x[nuv_indxs] - 4.558) ** 2 + 0.566)
+            1.894
+            - 0.373 * x[nuv_indxs]
+            - 0.0101 / ((x[nuv_indxs] - 4.57) ** 2 + 0.0384)
         )
         b[nuv_indxs] = (
-            -2.350
-            + 1.403 * x[nuv_indxs]
-            + 1.103 / ((x[nuv_indxs] - 4.587) ** 2 + 0.263)
+            -3.490 + 2.057 * x[nuv_indxs] + 0.706 / ((x[nuv_indxs] - 4.59) ** 2 + 0.169)
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.0077 * (y**2) - 0.0030 * (y**3)
-        b[fnuv_indxs] += 0.2060 * (y**2) + 0.0550 * (y**3)
+        a[fnuv_indxs] += -0.110 * (y**2) - 0.0100 * (y**3)
+        b[fnuv_indxs] += 0.531 * (y**2) + 0.0544 * (y**3)
 
         # return A(x)/A(V)
         return a + b / Rv
@@ -1089,30 +1088,25 @@ class G16(BaseExtRvAfAModel):
         ValueError
            Input x values outside of defined range
         """
+        # convert to wavenumbers (1/micron) if x input in units
+        # otherwise, assume x in appropriate wavenumber units
         x = _get_x_in_wavenumbers(in_x)
 
         # check that the wavenumbers are within the defined range
         _test_valid_x_range(x, x_range_G16, "G16")
 
-        # just in case someone calls evaluate explicitly
-        RvA = np.atleast_1d(RvA)
+        # calculate component A (F99 model)
+        f99_model = F99(Rv=RvA)
+        axav_A = f99_model(x)
 
-        # ensure Rv is a single element, not numpy array
-        RvA = RvA[0]
+        # calculate component B (G03_SMCBar model)
+        g03_model = G03_SMCBar()
+        axav_B = g03_model(x)
 
-        # get the A component extinction model
-        extA_model = F99(Rv=RvA)
-        alav_A = extA_model(x / u.micron)
+        # mix the two components
+        axav = fA * axav_A + (1.0 - fA) * axav_B
 
-        # get the B component extinction model
-        extB_model = G03_SMCBar()
-        alav_B = extB_model(x / u.micron)
-
-        # create the mixture model
-        alav = fA * alav_A + (1.0 - fA) * alav_B
-
-        # return A(x)/A(V)
-        return alav
+        return axav
 
 
 class F19(BaseExtRvModel):
