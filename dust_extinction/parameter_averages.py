@@ -1536,28 +1536,38 @@ class G23(BaseExtRvModel):
         axav: np array (float)
             A(x)/A(V) extinction curve [mag]
         """
-        wave = 1 / x
-
-        # fmt: off
-        (scale, alpha, alpha2, swave, swidth,
-            sil1_amp, sil1_center, sil1_fwhm, sil1_asym,
-            sil2_amp, sil2_center, sil2_fwhm, sil2_asym) = params
-        # fmt: on
-
-        # broken powerlaw with a smooth transition
-        axav_pow1 = scale * (wave ** (-1.0 * alpha))
-
-        norm_ratio = swave ** (-1.0 * alpha) / swave ** (-1.0 * alpha2)
-        axav_pow2 = scale * norm_ratio * (wave ** (-1.0 * alpha2))
-
-        # use smoothstep to smoothly transition between the two powerlaws
-        weights = _smoothstep(
-            wave, x_min=swave - swidth / 2, x_max=swave + swidth / 2, N=1
+        # Extract parameters
+        scale, alpha1, alpha2, swave, swidth = params[0:5]
+        sil1_amp, sil1_center, sil1_width, sil1_asym = params[5:9]
+        sil2_amp, sil2_center, sil2_width, sil2_asym = params[9:13]
+    
+        # Convert x to wavelength in microns
+        lam = 1.0 / x
+    
+        # Calculate the two power law components
+        pl1 = scale * (lam ** (-alpha1))
+        pl2 = scale * (lam ** (-alpha2))
+    
+        # Smooth transition between power laws
+        weight = 0.5 * (1.0 + np.tanh((lam - swave) / swidth))
+        pl_total = (1.0 - weight) * pl1 + weight * pl2
+    
+        # Add silicate features using modified Drude profiles
+        # First silicate feature
+        sil1 = sil1_amp * (
+            (sil1_width / lam) ** 2
+            / ((1.0 / sil1_center - 1.0 / lam) ** 2 + (sil1_width / lam) ** 2)
         )
-        axav = axav_pow1 * (1.0 - weights) + axav_pow2 * weights
-
-        # silicate feature drudes
-        axav += _modified_drude(wave, sil1_amp, sil1_center, sil1_fwhm, sil1_asym)
-        axav += _modified_drude(wave, sil2_amp, sil2_center, sil2_fwhm, sil2_asym)
-
-        return axav
+        if sil1_asym != 0:
+            sil1 *= np.exp(-sil1_asym * (1.0 / lam - 1.0 / sil1_center))
+    
+        # Second silicate feature
+        sil2 = sil2_amp * (
+            (sil2_width / lam) ** 2
+            / ((1.0 / sil2_center - 1.0 / lam) ** 2 + (sil2_width / lam) ** 2)
+        )
+        if sil2_asym != 0:
+            sil2 *= np.exp(-sil2_asym * (1.0 / lam - 1.0 / sil2_center))
+    
+        # Combine all components
+        return pl_total + sil1 + sil2
