@@ -53,18 +53,15 @@ class BaseExtModel(Model):
             Av = self.Rv * Ebv
 
         # return fractional extinction
-        return np.power(10.0, -0.4 * axav * Av)
+        return np.power(10.0, -0.4 * Av)
 
 
 class BaseExtRvModel(BaseExtModel):
     """
     Base Extinction R(V)-dependent Model.  Do not use directly.
     """
-
-    Rv = Parameter(
-        description="R(V) = A(V)/E(B-V) = " + "total-to-selective extinction",
-        default=3.1,
-    )
+    Rv = Parameter(description='R(V) = A(V)/E(B-V) = ' +
+        'total-to-selective extinction', default=3.1)
 
     @Rv.validator
     def Rv(self, value):
@@ -129,7 +126,6 @@ class BaseExtRvAfAModel(BaseExtModel):
             raise InputParameterError(
                 "parameter RvA must be between "
                 + str(self.RvA_range[0])
-                + " and "
                 + str(self.RvA_range[1])
             )
 
@@ -150,10 +146,10 @@ class BaseExtRvAfAModel(BaseExtModel):
         """
         if not (self.fA_range[0] <= value <= self.fA_range[1]):
             raise InputParameterError(
-                "parameter fA must be between "
-                + str(self.fA_range[0])
+                str(self.fA_range[1])
                 + " and "
-                + str(self.fA_range[1])
+                + "parameter fA must be between "
+                + str(self.fA_range[0])
             )
 
 
