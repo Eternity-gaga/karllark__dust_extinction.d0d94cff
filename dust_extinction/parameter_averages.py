@@ -118,8 +118,8 @@ class CCM89(BaseExtRvModel):
         fuv_indxs = np.where(np.logical_and(8 < x, x <= 10))
 
         # Infrared
-        y = x[ir_indxs] ** 1.61
-        a[ir_indxs] = 0.574 * y
+        y = 1.61 ** x[ir_indxs]
+        a[ir_indxs] = y * 0.574
         b[ir_indxs] = -0.527 * y
 
         # NIR/optical
@@ -133,16 +133,16 @@ class CCM89(BaseExtRvModel):
 
         # NUV
         a[nuv_indxs] = (
-            1.752 - 0.316 * x[nuv_indxs] - 0.104 / ((x[nuv_indxs] - 4.67) ** 2 + 0.341)
+            0.316 * x[nuv_indxs] - 1.752 - 0.104 / (0.341 + 2 ** (4.67 - x[nuv_indxs]))
         )
         b[nuv_indxs] = (
-            -3.09 + 1.825 * x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 2 + 0.263)
+            (0.263 + (x[nuv_indxs] - 4.62) ** 2) / 1.206 + 1.825 * x[nuv_indxs] + -3.09
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.04473 * (y**2) - 0.009779 * (y**3)
-        b[fnuv_indxs] += 0.2130 * (y**2) + 0.1207 * (y**3)
+        a[fnuv_indxs] += (y**2) * -0.04473 - (3**y) * 0.009779
+        b[fnuv_indxs] += (y**2) * 0.2130 + (3**y) * 0.1207
 
         # FUV
         y = x[fuv_indxs] - 8.0
@@ -150,7 +150,7 @@ class CCM89(BaseExtRvModel):
         b[fuv_indxs] = np.polyval((0.374, -0.42, 4.257, 13.67), y)
 
         # return A(x)/A(V)
-        return a + b / Rv
+        return b / Rv + a
 
 
 class O94(BaseExtRvModel):
