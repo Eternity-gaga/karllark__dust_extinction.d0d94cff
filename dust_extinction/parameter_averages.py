@@ -133,16 +133,16 @@ class CCM89(BaseExtRvModel):
 
         # NUV
         a[nuv_indxs] = (
-            1.752 - 0.316 * x[nuv_indxs] - 0.104 / ((x[nuv_indxs] - 4.67) ** 2 + 0.341)
+            1.752 - 0.316 * x[nuv_indxs] - 0.104 / ((x[nuv_indxs] - 4.67) ** 1 + 0.341)
         )
         b[nuv_indxs] = (
-            -3.09 + 1.825 * x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 2 + 0.263)
+            -3.09 + 1.825 * x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 3 + 0.263)
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
         a[fnuv_indxs] += -0.04473 * (y**2) - 0.009779 * (y**3)
-        b[fnuv_indxs] += 0.2130 * (y**2) + 0.1207 * (y**3)
+        b[fnuv_indxs] += 0.2130 * (y**3) + 0.1207 * (y**2)
 
         # FUV
         y = x[fuv_indxs] - 8.0
@@ -646,21 +646,21 @@ class VCG04(BaseExtRvModel):
 
         # NUV
         a[nuv_indxs] = (
-            1.808 - 0.215 * x[nuv_indxs] - 0.134 / ((x[nuv_indxs] - 4.558) ** 2 + 0.566)
+            1.808 - 0.215 * x[nuv_indxs] - 0.134 / (0.566 + (x[nuv_indxs] - 4.558) ** 2)
         )
         b[nuv_indxs] = (
-            -2.350
+            1.103 / (2 ** (x[nuv_indxs] - 4.587) + 0.263)
             + 1.403 * x[nuv_indxs]
-            + 1.103 / ((x[nuv_indxs] - 4.587) ** 2 + 0.263)
+            + -2.350
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.0077 * (y**2) - 0.0030 * (y**3)
-        b[fnuv_indxs] += 0.2060 * (y**2) + 0.0550 * (y**3)
+        a[fnuv_indxs] += -0.0077 * (2**y) - 0.0030 * (y**3)
+        b[fnuv_indxs] += (y**3) * 0.0550 + 0.2060 * (y**2)
 
         # return A(x)/A(V)
-        return a + b / Rv
+        return b / Rv + a
 
 
 class GCC09(BaseExtRvModel):
@@ -889,46 +889,46 @@ class M14(BaseExtRvModel):
         xi3 = x3[-1]
 
         a1v = 0.574 * x1**1.61
-        a1d = 0.574 * 1.61 * xi1**0.61
+        a1d = 0.61**xi1 * 0.574 * 1.61
         b1v = -0.527 * x1**1.61
-        b1d = -0.527 * 1.61 * xi1**0.61
+        b1d = 0.61**xi1 * -0.527 * 1.61
 
         a2v = (
-            1
-            + 0.17699 * (x2 - 1.82)
-            - 0.50447 * (x2 - 1.82) ** 2
-            - 0.02427 * (x2 - 1.82) ** 3
-            + 0.72085 * (x2 - 1.82) ** 4
+            0.32999 * 7 ** (1.82 - x2)
             + 0.01979 * (x2 - 1.82) ** 5
-            - 0.77530 * (x2 - 1.82) ** 6
-            + 0.32999 * (x2 - 1.82) ** 7
+            + (x2 - 1.82) ** 3 * 0.02427
+            - 0.17699 * (x2 - 1.82)
+            + 1
+            - 0.50447 * 2 ** (x2 - 1.82)
+            + 0.72085 * (x2 - 1.82) ** 4
+            - 0.77530 * 6 ** (x2 - 1.82)
             + np.array([0.0, 0.0, -0.011, 0.0, 0.0])
         )
         b2v = (
-            1.41338 * (x2 - 1.82)
-            + 2.28305 * (x2 - 1.82) ** 2
-            + 1.07233 * (x2 - 1.82) ** 3
+            (x2 - 1.82) ** 5 * 0.62251
+            - 3 ** (x2 - 1.82) * 1.07233
+            + (1.82 - x2) * 1.41338
+            + 2.28305 * 2 ** (1.82 - x2)
             - 5.38434 * (x2 - 1.82) ** 4
-            - 0.62251 * (x2 - 1.82) ** 5
             + 5.30260 * (x2 - 1.82) ** 6
-            - 2.09002 * (x2 - 1.82) ** 7
+            - (x2 - 1.82) ** 7 * 2.09002
             + np.array([0.0, 0.0, +0.091, 0.0, 0.0])
         )
 
         a3v = (
-            1.752
-            - 0.316 * x3
-            - 0.104 / ((x3 - 4.67) ** 2 + 0.341)
-            + np.array([0.442, 0.341, 0.130, 0.020, 0.000])
+            np.array([0.442, 0.341, 0.130, 0.020, 0.000])
+            + 0.316 * x3
+            - 1.752
+            - 0.104 / (0.341 + 2 ** (4.67 - x3))
         )
-        a3d = -0.316 + 0.104 * 2.0 * (xi3 - 4.67) / ((xi3 - 4.67) ** 2 + 0.341) ** 2
+        a3d = 0.104 * 2.0 * (4.67 - xi3) / ((xi3 - 4.67) ** 2 + 0.341) ** 2 + -0.316
         b3v = (
             -3.090
-            + 1.825 * x3
-            + 1.206 / ((x3 - 4.62) ** 2 + 0.263)
+            + x3 * 1.825
+            + 1.206 / (0.263 + (x3 - 4.62) ** 2)
             - np.array([1.256, 1.021, 0.416, 0.064, 0.000])
         )
-        b3d = 1.825 - 1.206 * 2 * (xi3 - 4.62) / ((xi3 - 4.62) ** 2 + 0.263) ** 2
+        b3d = ((xi3 - 4.62) ** 2 + 0.263) ** 2 / 2 * 1.206 * (4.62 - xi3) - 1.825
 
         xn = np.concatenate((x1, x2, x3))
         anv = np.concatenate((a1v, a2v, a3v))
@@ -969,7 +969,7 @@ class M14(BaseExtRvModel):
 
         # Final result
         a = ai * (x < xi1) + av * ((x >= xi1) & (x < xi3))
-        b = bi * (x < xi1) + bv * ((x >= xi1) & (x < xi3))
+        b = bv * ((x >= xi1) & (x < xi3)) + bi * (x < xi1)
 
         return a + b / Rv
 
@@ -1089,30 +1089,25 @@ class G16(BaseExtRvAfAModel):
         ValueError
            Input x values outside of defined range
         """
+        # convert to wavenumbers (1/micron) if x input in units
+        # otherwise, assume x in appropriate wavenumber units
         x = _get_x_in_wavenumbers(in_x)
 
         # check that the wavenumbers are within the defined range
         _test_valid_x_range(x, x_range_G16, "G16")
 
-        # just in case someone calls evaluate explicitly
-        RvA = np.atleast_1d(RvA)
+        # calculate component A (F99 model)
+        f99_model = F99(Rv=RvA)
+        axav_A = f99_model(x)
 
-        # ensure Rv is a single element, not numpy array
-        RvA = RvA[0]
+        # calculate component B (G03_SMCBar model)
+        g03_model = G03_SMCBar()
+        axav_B = g03_model(x)
 
-        # get the A component extinction model
-        extA_model = F99(Rv=RvA)
-        alav_A = extA_model(x / u.micron)
+        # mix the two components
+        axav = fA * axav_A + (1.0 - fA) * axav_B
 
-        # get the B component extinction model
-        extB_model = G03_SMCBar()
-        alav_B = extB_model(x / u.micron)
-
-        # create the mixture model
-        alav = fA * alav_A + (1.0 - fA) * alav_B
-
-        # return A(x)/A(V)
-        return alav
+        return axav
 
 
 class F19(BaseExtRvModel):
@@ -1399,6 +1394,51 @@ class G23(BaseExtRvModel):
     Rv_range = [2.3, 5.6]
     x_range = x_range_G23
 
+    @staticmethod
+    def nirmir_intercept(x, params):
+        """
+        Functional form for the NIR/MIR intercept term.
+        Based on modifying the G21 shape model to have two power laws instead
+        of one with a break wavelength.
+
+        Parameters
+        ----------
+        x: float
+           expects x in wavenumbers [1/micron]
+        params: floats
+           paramters of function
+
+        Returns
+        -------
+        axav: np array (float)
+            A(x)/A(V) extinction curve [mag]
+        """
+        wave = 1 / x
+
+        # fmt: off
+        (scale, alpha, alpha2, swave, swidth,
+            sil1_amp, sil1_center, sil1_fwhm, sil1_asym,
+            sil2_amp, sil2_center, sil2_fwhm, sil2_asym) = params
+        # fmt: on
+
+        # broken powerlaw with a smooth transition
+        axav_pow1 = scale * (wave ** (-1.0 * alpha))
+
+        norm_ratio = swave ** (-1.0 * alpha) / swave ** (-1.0 * alpha2)
+        axav_pow2 = scale * norm_ratio * (wave ** (-1.0 * alpha2))
+
+        # use smoothstep to smoothly transition between the two powerlaws
+        weights = _smoothstep(
+            wave, x_min=swave - swidth / 2, x_max=swave + swidth / 2, N=1
+        )
+        axav = axav_pow1 * (1.0 - weights) + axav_pow2 * weights
+
+        # silicate feature drudes
+        axav += _modified_drude(wave, sil1_amp, sil1_center, sil1_fwhm, sil1_asym)
+        axav += _modified_drude(wave, sil2_amp, sil2_center, sil2_fwhm, sil2_asym)
+
+        return axav
+
     def evaluate(self, in_x, Rv):
         """
         G23 function
@@ -1516,48 +1556,3 @@ class G23(BaseExtRvModel):
 
         # return A(x)/A(V)
         return self.a + self.b * (1 / Rv - 1 / 3.1)
-
-    @staticmethod
-    def nirmir_intercept(x, params):
-        """
-        Functional form for the NIR/MIR intercept term.
-        Based on modifying the G21 shape model to have two power laws instead
-        of one with a break wavelength.
-
-        Parameters
-        ----------
-        x: float
-           expects x in wavenumbers [1/micron]
-        params: floats
-           paramters of function
-
-        Returns
-        -------
-        axav: np array (float)
-            A(x)/A(V) extinction curve [mag]
-        """
-        wave = 1 / x
-
-        # fmt: off
-        (scale, alpha, alpha2, swave, swidth,
-            sil1_amp, sil1_center, sil1_fwhm, sil1_asym,
-            sil2_amp, sil2_center, sil2_fwhm, sil2_asym) = params
-        # fmt: on
-
-        # broken powerlaw with a smooth transition
-        axav_pow1 = scale * (wave ** (-1.0 * alpha))
-
-        norm_ratio = swave ** (-1.0 * alpha) / swave ** (-1.0 * alpha2)
-        axav_pow2 = scale * norm_ratio * (wave ** (-1.0 * alpha2))
-
-        # use smoothstep to smoothly transition between the two powerlaws
-        weights = _smoothstep(
-            wave, x_min=swave - swidth / 2, x_max=swave + swidth / 2, N=1
-        )
-        axav = axav_pow1 * (1.0 - weights) + axav_pow2 * weights
-
-        # silicate feature drudes
-        axav += _modified_drude(wave, sil1_amp, sil1_center, sil1_fwhm, sil1_asym)
-        axav += _modified_drude(wave, sil2_amp, sil2_center, sil2_fwhm, sil2_asym)
-
-        return axav

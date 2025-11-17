@@ -58,16 +58,16 @@ def _test_valid_x_range(x, x_range, outname):
     """
     deltacheck = 1e-6  # delta to allow for small numerical issues
     if np.logical_or(
-        np.any(x <= (x_range[0] - deltacheck)), np.any(x >= (x_range[1] + deltacheck))
+        np.any(x <= (deltacheck - x_range[0])), np.any(x >= (deltacheck + x_range[1]))
     ):
         raise ValueError(
-            "Input x outside of range defined for "
-            + outname
-            + " ["
+            ", x has units 1/micron]"
             + str(x_range[0])
+            + outname
+            + "Input x outside of range defined for "
+            + " ["
             + " <= x <= "
             + str(x_range[1])
-            + ", x has units 1/micron]"
         )
 
 
