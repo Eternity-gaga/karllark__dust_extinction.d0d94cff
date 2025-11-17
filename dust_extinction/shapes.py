@@ -290,33 +290,63 @@ class FM90(Fittable1DModel):
     def fit_deriv(in_x, C1, C2, C3, C4, xo, gamma):
         """
         Derivatives of the FM90 function with respect to the parameters
-        """
-        x = in_x
 
-        # useful quantitites
+        Parameters
+        ----------
+        in_x: float
+           expects either x in units of wavelengths or frequency
+           or assumes wavelengths in wavenumbers [1/micron]
+
+        C1, C2, C3, C4, xo, gamma: float
+            FM90 parameters
+
+        Returns
+        -------
+        d_deriv: list
+            derivatives of the function with respect to the parameters
+            in the order [d_C1, d_C2, d_C3, d_C4, d_xo, d_gamma]
+        """
+        x = _get_x_in_wavenumbers(in_x)
+
+        # check that the wavenumbers are within the defined range
+        _test_valid_x_range(x, x_range_FM90, "FM90")
+
+        # initialize derivatives
+        d_C1 = np.ones(x.shape)
+        d_C2 = x.copy()
+        d_C3 = np.zeros(x.shape)
+        d_C4 = np.zeros(x.shape)
+        d_xo = np.zeros(x.shape)
+        d_gamma = np.zeros(x.shape)
+
+        # bump term derivatives
         x2 = x**2
         xo2 = xo**2
-        g2 = gamma**2
-        x2mxo2_2 = (x2 - xo2) ** 2
-        denom = (x2mxo2_2 - x2 * g2) ** 2
+        gamma2 = gamma**2
+        denom = (x2 - xo2)**2 + x2*gamma2
+    
+        # d_C3
+        d_C3 = x2 / denom
+    
+        # d_xo
+        numerator = 4*C3*x2*xo*(x2 - xo2)
+        d_xo = numerator / (denom**2)
+    
+        # d_gamma
+        numerator = -2*C3*x2*x2*gamma
+        d_gamma = numerator / (denom**2)
 
-        # derivatives
-        d_C1 = np.full((len(x)), 1.0)
-        d_C2 = x
+        # FUV rise term derivatives (for x >= 5.9)
+        fnuv_indxs = np.where(x >= 5.9)
+        if len(fnuv_indxs) > 0:
+            y = x[fnuv_indxs] - 5.9
+            # d_C4
+            d_C4[fnuv_indxs] = 0.5392*(y**2) + 0.05644*(y**3)
 
-        d_C3 = x2 / (x2mxo2_2 + x2 * g2)
-
-        d_xo = (4.0 * C2 * x2 * xo * (x2 - xo2)) / denom
-
-        d_gamma = (2.0 * C2 * (x2**2) * gamma) / denom
-
-        d_C4 = np.zeros((len(x)))
-        fuv_indxs = np.where(x >= 5.9)
-        if len(fuv_indxs) > 0:
-            y = x[fuv_indxs] - 5.9
-            d_C4[fuv_indxs] = 0.5392 * (y**2) + 0.05644 * (y**3)
-
-        return [d_C1, d_C2, d_C3, d_C4, d_xo, d_gamma]
+        # combine all derivatives
+        d_deriv = [d_C1, d_C2, d_C3, d_C4, d_xo, d_gamma]
+    
+        return d_deriv
 
     # @property
     # def input_units(self):
