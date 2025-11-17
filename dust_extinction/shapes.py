@@ -753,7 +753,7 @@ class P92(Fittable1DModel):
 
 
 class G21(Fittable1DModel):
-    r"""
+    """
     Gordon et al. (2021) powerlaw plus two modified Drude profiles
     (for the 10 & 20 micron silicate features)
     for the 1 to 40 micron A(lambda)/A(V) extinction curve.
@@ -819,7 +819,7 @@ class G21(Fittable1DModel):
         ax.set_xscale('log')
         ax.set_yscale('log')
 
-        ax.set_xlabel('$\lambda$ [$\mu$m]')
+        ax.set_xlabel('$\\lambda$ [$\\mu$m]')
         ax.set_ylabel('$A(x)/A(V)$')
 
         ax.set_title('G21')
@@ -828,55 +828,30 @@ class G21(Fittable1DModel):
         plt.show()
 
     """
-
-    # inputs = ("x",)
-    # outputs = ("axav",)
-
-    scale = Parameter(
-        description="powerlaw: amplitude", default=0.37, bounds=(0.0, 1.0)
-    )
-    alpha = Parameter(description="powerlaw: alpha", default=1.5, bounds=(0.5, 5.0))
-    sil1_amp = Parameter(
-        description="silicate 10um: amplitude", default=0.07, bounds=(0.001, 0.3)
-    )
-    sil1_center = Parameter(
-        description="silicate 10um: center", default=9.87, bounds=(8.0, 12.0)
-    )
-    sil1_fwhm = Parameter(
-        description="silicate 10um: fwhm", default=2.5, bounds=(1.0, 10.0)
-    )
-    sil1_asym = Parameter(
-        description="silicate 10um: asymmetry", default=-0.23, bounds=(-2.0, 2.0)
-    )
-    sil2_amp = Parameter(
-        description="silicate 20um: amplitude", default=0.025, bounds=(0.001, 0.3)
-    )
-    sil2_center = Parameter(
-        description="silicate 20um: center", default=17.0, bounds=(16.0, 24.0)
-    )
-    sil2_fwhm = Parameter(
-        description="silicate 20um: fwhm", default=13.0, bounds=(5.0, 20.0)
-    )
-    sil2_asym = Parameter(
-        description="silicate 20um: asymmetry", default=-0.27, bounds=(-2.0, 2.0)
-    )
-
+    scale = Parameter(description='powerlaw: amplitude', default=0.37,
+        bounds=(0.0, 1.0))
+    alpha = Parameter(description='powerlaw: alpha', default=1.5, bounds=(
+        0.5, 5.0))
+    sil1_amp = Parameter(description='silicate 10um: amplitude', default=
+        0.07, bounds=(0.001, 0.3))
+    sil1_center = Parameter(description='silicate 10um: center', default=
+        9.87, bounds=(8.0, 12.0))
+    sil1_fwhm = Parameter(description='silicate 10um: fwhm', default=2.5,
+        bounds=(1.0, 10.0))
+    sil1_asym = Parameter(description='silicate 10um: asymmetry', default=-
+        0.23, bounds=(-2.0, 2.0))
+    sil2_amp = Parameter(description='silicate 20um: amplitude', default=
+        0.025, bounds=(0.001, 0.3))
+    sil2_center = Parameter(description='silicate 20um: center', default=
+        17.0, bounds=(16.0, 24.0))
+    sil2_fwhm = Parameter(description='silicate 20um: fwhm', default=13.0,
+        bounds=(5.0, 20.0))
+    sil2_asym = Parameter(description='silicate 20um: asymmetry', default=-
+        0.27, bounds=(-2.0, 2.0))
     x_range = [1.0 / 40.0, 1.0]
 
-    def evaluate(
-        self,
-        in_x,
-        scale,
-        alpha,
-        sil1_amp,
-        sil1_center,
-        sil1_fwhm,
-        sil1_asym,
-        sil2_amp,
-        sil2_center,
-        sil2_fwhm,
-        sil2_asym,
-    ):
+    def evaluate(self, in_x, scale, alpha, sil1_amp, sil1_center, sil1_fwhm,
+        sil1_asym, sil2_amp, sil2_center, sil2_fwhm, sil2_asym):
         """
         G21 function
 
@@ -899,15 +874,19 @@ class G21(Fittable1DModel):
         x = _get_x_in_wavenumbers(in_x)
 
         # check that the wavenumbers are within the defined range
-        _test_valid_x_range(x, self.x_range, "G21")
+        _test_valid_x_range(x, self.x_range, self.__class__.__name__)
 
-        wave = 1 / x
+        # convert x to wavelength in microns
+        lam = 1.0 / x
 
-        # powerlaw
-        axav = scale * (wave ** (-1.0 * alpha))
+        # power law component
+        powerlaw = scale * (lam ** (-alpha))
 
-        # silicate feature drudes
-        axav += _modified_drude(wave, sil1_amp, sil1_center, sil1_fwhm, sil1_asym)
-        axav += _modified_drude(wave, sil2_amp, sil2_center, sil2_fwhm, sil2_asym)
+        # modified Drude profiles for silicate features
+        sil1 = _modified_drude(lam, sil1_amp, sil1_center, sil1_fwhm, sil1_asym)
+        sil2 = _modified_drude(lam, sil2_amp, sil2_center, sil2_fwhm, sil2_asym)
+
+        # combine all components
+        axav = powerlaw + sil1 + sil2
 
         return axav
