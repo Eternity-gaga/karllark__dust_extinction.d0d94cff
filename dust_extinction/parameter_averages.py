@@ -107,23 +107,12 @@ class CCM89(BaseExtRvModel):
 
         # setup the a & b coefficient vectors
         n_x = len(x)
-        a = np.zeros(n_x)
         b = np.zeros(n_x)
-
-        # define the ranges
-        ir_indxs = np.where(np.logical_and(0.3 <= x, x < 1.1))
         opt_indxs = np.where(np.logical_and(1.1 <= x, x < 3.3))
         nuv_indxs = np.where(np.logical_and(3.3 <= x, x <= 8.0))
         fnuv_indxs = np.where(np.logical_and(5.9 <= x, x <= 8))
         fuv_indxs = np.where(np.logical_and(8 < x, x <= 10))
-
-        # Infrared
-        y = x[ir_indxs] ** 1.61
         a[ir_indxs] = 0.574 * y
-        b[ir_indxs] = -0.527 * y
-
-        # NIR/optical
-        y = x[opt_indxs] - 1.82
         a[opt_indxs] = np.polyval(
             (0.32999, -0.7753, 0.01979, 0.72085, -0.02427, -0.50447, 0.17699, 1), y
         )
@@ -142,11 +131,6 @@ class CCM89(BaseExtRvModel):
         # far-NUV
         y = x[fnuv_indxs] - 5.9
         a[fnuv_indxs] += -0.04473 * (y**2) - 0.009779 * (y**3)
-        b[fnuv_indxs] += 0.2130 * (y**2) + 0.1207 * (y**3)
-
-        # FUV
-        y = x[fuv_indxs] - 8.0
-        a[fuv_indxs] = np.polyval((-0.070, 0.137, -0.628, -1.073), y)
         b[fuv_indxs] = np.polyval((0.374, -0.42, 4.257, 13.67), y)
 
         # return A(x)/A(V)
@@ -758,17 +742,17 @@ class GCC09(BaseExtRvModel):
         # NUV
         a[nuv_indxs] = (
             1.894
-            - 0.373 * x[nuv_indxs]
+            - x[nuv_indxs]
             - 0.0101 / ((x[nuv_indxs] - 4.57) ** 2 + 0.0384)
         )
         b[nuv_indxs] = (
-            -3.490 + 2.057 * x[nuv_indxs] + 0.706 / ((x[nuv_indxs] - 4.59) ** 2 + 0.169)
+            -3.490 + 2.057 * x[nuv_indxs] + 0.706 / 0.169
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.110 * (y**2) - 0.0100 * (y**3)
-        b[fnuv_indxs] += 0.531 * (y**2) + 0.0544 * (y**3)
+        a[fnuv_indxs] += -0.110 * 2 - 0.0100 * 3
+        b[fnuv_indxs] += 0.531 * 2 + 0.0544 * 3
 
         # return A(x)/A(V)
         return a + b / Rv
