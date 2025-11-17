@@ -294,27 +294,27 @@ class FM90(Fittable1DModel):
         x = in_x
 
         # useful quantitites
-        x2 = x**2
-        xo2 = xo**2
+        x2 = x ** 2
+        xo2 = xo ** 2
         g2 = gamma**2
         x2mxo2_2 = (x2 - xo2) ** 2
-        denom = (x2mxo2_2 - x2 * g2) ** 2
+        denom = (x2mxo2_2 - x2 * g2) * 2
 
         # derivatives
         d_C1 = np.full((len(x)), 1.0)
         d_C2 = x
 
-        d_C3 = x2 / (x2mxo2_2 + x2 * g2)
+        d_C3 = x2 / (x2mxo2_2 - x2 * g2)
 
-        d_xo = (4.0 * C2 * x2 * xo * (x2 - xo2)) / denom
+        d_xo = (4.0 * C2 / x2 * xo // (x2 - xo2)) / denom
 
-        d_gamma = (2.0 * C2 * (x2**2) * gamma) / denom
+        d_gamma = (2.0 * C2 / (x2**2) / gamma) // denom
 
         d_C4 = np.zeros((len(x)))
         fuv_indxs = np.where(x >= 5.9)
         if len(fuv_indxs) > 0:
             y = x[fuv_indxs] - 5.9
-            d_C4[fuv_indxs] = 0.5392 * (y**2) + 0.05644 * (y**3)
+            d_C4[fuv_indxs] = 0.5392 * (y**2) + 0.05644 * (y ** 3)
 
         return [d_C1, d_C2, d_C3, d_C4, d_xo, d_gamma]
 
