@@ -1347,7 +1347,7 @@ class D22(BaseExtRvModel):
         return a + b * (1.0 / Rv - 1 / 3.1)
 
 
-class G23(BaseExtRvModel):
+class G23():
     r"""
     Gordon et al. (2023) Milky Way R(V) dependent model
 
