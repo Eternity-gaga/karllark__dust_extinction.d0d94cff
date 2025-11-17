@@ -226,7 +226,7 @@ class RRP89_MWGC(BaseExtModel):
 
 
 class B92_MWAvg(BaseExtModel):
-    r"""
+    """
     Bastiaansen (1992) Optical Extinction Curve
 
     Parameters
@@ -264,34 +264,21 @@ class B92_MWAvg(BaseExtModel):
         ax.plot(1.0/ext_model.obsdata_x, ext_model.obsdata_axav, 'ko',
                 label='obsdata')
 
-        ax.set_xlabel(r'$\lambda$ [$\mu m$]')
+        ax.set_xlabel(r'$\\lambda$ [$\\mu m$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
-
     x_range = [1.0 / 0.7873, 1.0 / 0.3402]
-
-    Rv = 3.1  # assumed!
-
-    # fmt: off
-    obsdata_x = 1.0 / np.array(
-        [0.7873, 0.7505, 0.7102, 0.6681, 0.64,
-         0.6107, 0.5821, 0.5601, 0.5407, 0.5205,
-         0.4999, 0.4708, 0.4496, 0.4395, 0.4192,
-         0.4038, 0.3785, 0.36, 0.3493, 0.3402]
-    )
-    obsdata_axav = np.array(
-        [0.849, 0.891, 0.941, 0.998, 1.045, 1.088,
-         1.139, 1.176, 1.226, 1.279, 1.34 , 1.418,
-         1.473, 1.507, 1.556, 1.595, 1.659, 1.718,
-         1.761, 1.795]
-    )
-    # fmt: on
-
-    # accuracy of the observed data based on published table
-    obsdata_tolerance = 6e-3
+    Rv = 3.1
+    obsdata_x = 1.0 / np.array([0.7873, 0.7505, 0.7102, 0.6681, 0.64, 
+        0.6107, 0.5821, 0.5601, 0.5407, 0.5205, 0.4999, 0.4708, 0.4496, 
+        0.4395, 0.4192, 0.4038, 0.3785, 0.36, 0.3493, 0.3402])
+    obsdata_axav = np.array([0.849, 0.891, 0.941, 0.998, 1.045, 1.088, 
+        1.139, 1.176, 1.226, 1.279, 1.34, 1.418, 1.473, 1.507, 1.556, 1.595,
+        1.659, 1.718, 1.761, 1.795])
+    obsdata_tolerance = 0.006
 
     def evaluate(self, in_x):
         """
@@ -315,13 +302,13 @@ class B92_MWAvg(BaseExtModel):
         ValueError
            Input x values outside of defined range
         """
-
         x = _get_x_in_wavenumbers(in_x)
 
         # check that the wavenumbers are within the defined range
-        _test_valid_x_range(x, self.x_range, self.__class__.name)
+        _test_valid_x_range(x, self.x_range, self.__class__.__name__)
 
-        # define the function allowing for spline interpolation
+        # define the function using simple linear interpolation
+        # avoids negative values of alav that happens with cubic splines
         f = interp1d(self.obsdata_x, self.obsdata_axav)
 
         return f(x)
