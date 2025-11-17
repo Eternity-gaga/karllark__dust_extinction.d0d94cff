@@ -96,7 +96,7 @@ class DBP90(BaseExtGrainModel):
 
 
 class WD01(BaseExtGrainModel):
-    r"""
+    """
     Weingartner & Draine (2001) Grain Models
 
     Parameters
@@ -136,7 +136,7 @@ class WD01(BaseExtGrainModel):
             ext_model = WD01(cmodel)
             ax.plot(lam,ext_model(x),label=cmodel)
 
-        ax.set_xlabel(r'$\lambda$ [$\mu m$]')
+        ax.set_xlabel(r'$\\lambda$ [$\\mu m$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.set_xscale('log')
@@ -145,19 +145,15 @@ class WD01(BaseExtGrainModel):
         ax.legend(loc='best')
         plt.show()
     """
+    x_range = [0.0001, 100.0]
+    possnames = {'MWRV31': ('kext_albedo_WD_MW_3.1_60.dat', 3.1), 'MWRV40':
+        ('kext_albedo_WD_MW_4.0B_40.dat', 4.0), 'MWRV55': (
+        'kext_albedo_WD_MW_5.5B_30.dat', 5.5), 'LMCAvg': (
+        'kext_albedo_WD_LMCavg_20.dat', 3.1), 'LMC2': (
+        'kext_albedo_WD_LMC2_10.dat', 3.1), 'SMCBar': (
+        'kext_albedo_WD_SMCbar_0.dat', 3.1)}
 
-    x_range = [1e-4, 1e2]
-
-    possnames = {
-        "MWRV31": ("kext_albedo_WD_MW_3.1_60.dat", 3.1),
-        "MWRV40": ("kext_albedo_WD_MW_4.0B_40.dat", 4.0),
-        "MWRV55": ("kext_albedo_WD_MW_5.5B_30.dat", 5.5),
-        "LMCAvg": ("kext_albedo_WD_LMCavg_20.dat", 3.1),
-        "LMC2": ("kext_albedo_WD_LMC2_10.dat", 3.1),
-        "SMCBar": ("kext_albedo_WD_SMCbar_0.dat", 3.1),
-    }
-
-    def __init__(self, modelname="MWRV31", **kwargs):
+    def __init__(self, modelname='MWRV31', **kwargs):
         if modelname not in self.possnames.keys():
             raise InputParameterError("modelname not recognized")
         filename = self.possnames[modelname][0]
@@ -170,10 +166,10 @@ class WD01(BaseExtGrainModel):
                 data_path / filename,
                 format="ascii.fixed_width",
                 header_start=None,
-                data_start=41,
+                data_start=67,
                 names=("wave", "albedo", "g", "cext"),
-                col_starts=(0, 10, 18, 25),
-                col_ends=(9, 16, 24, 34),
+                col_starts=(0, 12, 19, 26),
+                col_ends=(11, 18, 25, 35),
             )
 
         self.data_x = 1.0 / a["wave"].data
