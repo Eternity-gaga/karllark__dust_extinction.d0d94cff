@@ -895,7 +895,7 @@ class CT06_MWGC(BaseExtModel):
 
 
 class CT06_MWLoc(BaseExtModel):
-    r"""
+    """
     Chiar & Tielens (2006) MW Local ISM Curve
 
     Parameters
@@ -933,19 +933,16 @@ class CT06_MWLoc(BaseExtModel):
         ax.plot(1.0/ext_model.obsdata_x, ext_model.obsdata_axav, 'ko',
                 label='obsdata')
 
-        ax.set_xlabel(r'$\lambda$ [$\mu m$]')
+        ax.set_xlabel(r'$\\lambda$ [$\\mu m$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
-
     x_range = [1.0 / 27.0, 1.0 / 1.24]
-
-    Rv = 3.1  # assumed!
+    Rv = 3.1
 
     def __init__(self, **kwargs):
-
         # get the tabulated information
         ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
