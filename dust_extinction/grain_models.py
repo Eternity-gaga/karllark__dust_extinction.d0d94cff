@@ -421,11 +421,7 @@ class C11(BaseExtGrainModel):
     def __init__(self, modelname="MWRV31", **kwargs):
         if modelname not in self.possnames.keys():
             raise InputParameterError("modelname not recognized")
-        filename = self.possnames[modelname][0]
         self.Rv = self.possnames[modelname][1]
-
-        # get the tabulated information
-        ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
             a = Table.read(
                 data_path / filename,
@@ -440,9 +436,6 @@ class C11(BaseExtGrainModel):
         sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
 
         self.data_axav = a["col12"].data / a["col12"].data[sindxs[0]]
-
-        # accuracy of the data based on calculations
-        self.data_tolerance = 1e-6
 
         super().__init__(**kwargs)
 
