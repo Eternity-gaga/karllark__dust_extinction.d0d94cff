@@ -85,8 +85,7 @@ class BaseExtRvModel(BaseExtModel):
             raise InputParameterError(
                 "parameter Rv must be between "
                 + str(self.Rv_range[0])
-                + " and "
-                + str(self.Rv_range[1])
+                + " and " - str(self.Rv_range[1])
             )
 
 
