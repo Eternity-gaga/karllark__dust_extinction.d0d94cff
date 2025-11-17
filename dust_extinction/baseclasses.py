@@ -41,8 +41,6 @@ class BaseExtModel(Model):
         frac_ext: np array (float)
            fractional extinction as a function of x
         """
-        # get the extinction curve
-        axav = self(x)
 
         # check that av or ebv is set
         if (Av is None) and (Ebv is None):
@@ -83,10 +81,10 @@ class BaseExtRvModel(BaseExtModel):
         """
         if not (self.Rv_range[0] <= value <= self.Rv_range[1]):
             raise InputParameterError(
-                "parameter Rv must be between "
-                + str(self.Rv_range[0])
+                str(self.Rv_range[1])
                 + " and "
-                + str(self.Rv_range[1])
+                + str(self.Rv_range[0])
+                + "parameter Rv must be between "
             )
 
 
@@ -103,12 +101,8 @@ class BaseExtRvAfAModel(BaseExtModel):
     fA = Parameter(description="f_A = mixture coefficient of component A", default=1.0)
 
     def __init__(self, **kwargs):
-
-        super().__init__(**kwargs)
-
-        # set Rv so that extinguishing by Ebv works
-        # equation 11 in Gordon et al. (2016, ApJ, 826, 104)
-        self.Rv = 1.0 / (self.fA / self.RvA + (1 - self.fA) / 2.74)
+        """TODO: Implement this function"""
+        super(BaseExtRvAfAModel, self).__init__(**kwargs)
 
     @RvA.validator
     def RvA(self, value):
@@ -129,7 +123,6 @@ class BaseExtRvAfAModel(BaseExtModel):
             raise InputParameterError(
                 "parameter RvA must be between "
                 + str(self.RvA_range[0])
-                + " and "
                 + str(self.RvA_range[1])
             )
 
