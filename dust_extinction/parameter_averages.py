@@ -1116,7 +1116,7 @@ class G16(BaseExtRvAfAModel):
 
 
 class F19(BaseExtRvModel):
-    r"""
+    """
     Fitzpatrick et al (2019) extinction model calculation
 
     Fitzpatrick, Massa, Gordon et al. (2019, ApJ, 886, 108) model.
@@ -1162,29 +1162,16 @@ class F19(BaseExtRvModel):
            ext_model = F19(Rv=cur_Rv)
            ax.plot(x,ext_model(x),label='R(V) = ' + str(cur_Rv))
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
-
     Rv_range = [2.0, 6.0]
     x_range = [0.3, 8.7]
 
     def __init__(self, Rv=3.1, **kwargs):
-
-        # get the tabulated information
-        ref = importlib_resources.files("dust_extinction") / "data"
-        with importlib_resources.as_file(ref) as data_path:
-            a = Table.read(data_path / "F19_tabulated.dat", format="ascii")
-
-        # compute E(lambda-55)/E(B-55) on the tabulated x points
-        self.k_rV_tab_x = a["k_3.02"].data + a["deltak"].data * (Rv - 3.10) * 0.990
-
-        # setup spline interpolation
-        self.spline_rep = interpolate.splrep(a["x"].data, self.k_rV_tab_x)
-
         super().__init__(Rv, **kwargs)
 
     def evaluate(self, in_x, Rv):
@@ -1209,8 +1196,6 @@ class F19(BaseExtRvModel):
         ValueError
            Input x values outside of defined range
         """
-        # convert to wavenumbers (1/micron) if x input in units
-        # otherwise, assume x in appropriate wavenumber units
         x = _get_x_in_wavenumbers(in_x)
 
         # check that the wavenumbers are within the defined range
@@ -1222,14 +1207,47 @@ class F19(BaseExtRvModel):
         # ensure Rv is a single element, not numpy array
         Rv = Rv[0]
 
-        # use spline interpolation to evaluate the curve for the input x values
-        k_rV = interpolate.splev(x, self.spline_rep, der=0)
+        # setup the a & b coefficient vectors
+        n_x = len(x)
+        a = np.zeros(n_x)
+        b = np.zeros(n_x)
 
-        # convert to A(x)/A(55) from E(x-55)/E(44-55)
-        a_rV = k_rV / Rv + 1.0
+        # define the ranges
+        ir_indxs = np.where(np.logical_and(0.3 <= x, x < 1.1))
+        opt_indxs = np.where(np.logical_and(1.1 <= x, x < 3.3))
+        nuv_indxs = np.where(np.logical_and(3.3 <= x, x <= 8.7))
 
-        # return A(x)/A(55)
-        return a_rV
+        # Infrared (same as CCM89)
+        y = x[ir_indxs] ** 1.61
+        a[ir_indxs] = 0.574 * y
+        b[ir_indxs] = -0.527 * y
+
+        # Optical (F19 updated coefficients)
+        y = x[opt_indxs] - 1.82
+        a[opt_indxs] = np.polyval(
+            (-0.505, 1.647, -0.827, -1.718, 1.137, 0.701, -0.609, 0.104, 1), y
+        )
+        b[opt_indxs] = np.polyval(
+            (3.347, -10.805, 5.491, 11.102, -7.985, -3.989, 2.908, 1.952, 0), y
+        )
+
+        # NUV (F19 updated coefficients)
+        a[nuv_indxs] = (
+            1.826
+            - 0.310 * x[nuv_indxs]
+            - 0.104 / ((x[nuv_indxs] - 4.558) ** 2 + 0.280)
+        )
+        b[nuv_indxs] = (
+            -3.382
+            + 1.807 * x[nuv_indxs]
+            + 1.208 / ((x[nuv_indxs] - 4.587) ** 2 + 0.213)
+        )
+
+        # Far-UV (not included in F19)
+        # F19 only covers up to 8.7 um^-1 (~1150 A)
+
+        # return A(x)/A(V)
+        return a + b / Rv
 
 
 class D22(BaseExtRvModel):
