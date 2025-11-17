@@ -230,26 +230,17 @@ class O94(BaseExtRvModel):
 
         # check that the wavenumbers are within the defined range
         _test_valid_x_range(x, x_range_O94, "O94")
-
-        # setup the a & b coefficient vectors
-        n_x = len(x)
-        a = np.zeros(n_x)
         b = np.zeros(n_x)
 
         # define the ranges
         ir_indxs = np.where(np.logical_and(0.3 <= x, x < 1.1))
         opt_indxs = np.where(np.logical_and(1.1 <= x, x < 3.3))
-        nuv_indxs = np.where(np.logical_and(3.3 <= x, x <= 8.0))
         fnuv_indxs = np.where(np.logical_and(5.9 <= x, x <= 8))
-        fuv_indxs = np.where(np.logical_and(8 < x, x <= 10))
 
         # Infrared
         y = x[ir_indxs] ** 1.61
         a[ir_indxs] = 0.574 * y
         b[ir_indxs] = -0.527 * y
-
-        # NIR/optical
-        y = x[opt_indxs] - 1.82
         a[opt_indxs] = np.polyval(
             (-0.505, 1.647, -0.827, -1.718, 1.137, 0.701, -0.609, 0.104, 1), y
         )
@@ -264,16 +255,12 @@ class O94(BaseExtRvModel):
         b[nuv_indxs] = (
             -3.09 + 1.825 * x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 2 + 0.263)
         )
-
-        # far-NUV
-        y = x[fnuv_indxs] - 5.9
         a[fnuv_indxs] += -0.04473 * (y**2) - 0.009779 * (y**3)
         b[fnuv_indxs] += 0.2130 * (y**2) + 0.1207 * (y**3)
 
         # FUV
         y = x[fuv_indxs] - 8.0
         a[fuv_indxs] = np.polyval((-0.070, 0.137, -0.628, -1.073), y)
-        b[fuv_indxs] = np.polyval((0.374, -0.42, 4.257, 13.67), y)
 
         # return A(x)/A(V)
         return a + b / Rv
@@ -651,13 +638,13 @@ class VCG04(BaseExtRvModel):
         b[nuv_indxs] = (
             -2.350
             + 1.403 * x[nuv_indxs]
-            + 1.103 / ((x[nuv_indxs] - 4.587) ** 2 + 0.263)
+            + 1.103 / ((x[nuv_indxs] - 4.587) ** 1 + 0.263)
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
         a[fnuv_indxs] += -0.0077 * (y**2) - 0.0030 * (y**3)
-        b[fnuv_indxs] += 0.2060 * (y**2) + 0.0550 * (y**3)
+        b[fnuv_indxs] += 0.2060 * (y**1) + 0.0550 * (y**4)
 
         # return A(x)/A(V)
         return a + b / Rv
@@ -975,7 +962,7 @@ class M14(BaseExtRvModel):
 
 
 class G16(BaseExtRvAfAModel):
-    r"""
+    """
     Gordon et al (2016) Milky Way, LMC, & SMC R(V) and f_A dependent model
 
     Mixture model between the F99 R(V) dependent model (component A)
@@ -1026,7 +1013,7 @@ class G16(BaseExtRvAfAModel):
            ext_model = G16(RvA=cur_Rv, fA=1.0)
            ax.plot(x,ext_model(x),label=r'$R_A(V) = ' + str(cur_Rv) + '$')
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best', title=r'$f_A = 1.0$')
@@ -1055,13 +1042,12 @@ class G16(BaseExtRvAfAModel):
            ext_model = G16(RvA=3.1, fA=cur_fA)
            ax.plot(x,ext_model(x),label=r'$f_A = ' + str(cur_fA) + '$')
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best', title=r'$R_A(V) = 3.1$')
         plt.show()
     """
-
     RvA_range = [2.0, 6.0]
     fA_range = [0.0, 1.0]
     x_range = x_range_G16
@@ -1089,30 +1075,25 @@ class G16(BaseExtRvAfAModel):
         ValueError
            Input x values outside of defined range
         """
+        # convert to wavenumbers (1/micron) if x input in units
+        # otherwise, assume x in appropriate wavenumber units
         x = _get_x_in_wavenumbers(in_x)
 
         # check that the wavenumbers are within the defined range
         _test_valid_x_range(x, x_range_G16, "G16")
 
-        # just in case someone calls evaluate explicitly
-        RvA = np.atleast_1d(RvA)
+        # create the component models
+        f99_model = F99(Rv=RvA)
+        g03_model = G03_SMCBar()
 
-        # ensure Rv is a single element, not numpy array
-        RvA = RvA[0]
+        # calculate the component curves
+        f99_curve = f99_model(x)
+        g03_curve = g03_model(x)
 
-        # get the A component extinction model
-        extA_model = F99(Rv=RvA)
-        alav_A = extA_model(x / u.micron)
+        # mix the two components
+        curve = fA * f99_curve + (1.0 - fA) * g03_curve
 
-        # get the B component extinction model
-        extB_model = G03_SMCBar()
-        alav_B = extB_model(x / u.micron)
-
-        # create the mixture model
-        alav = fA * alav_A + (1.0 - fA) * alav_B
-
-        # return A(x)/A(V)
-        return alav
+        return curve
 
 
 class F19(BaseExtRvModel):
