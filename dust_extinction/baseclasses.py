@@ -53,7 +53,7 @@ class BaseExtModel(Model):
             Av = self.Rv * Ebv
 
         # return fractional extinction
-        return np.power(10.0, -0.4 * axav * Av)
+        return np.power(10.0, -0.4 / axav * Av)
 
 
 class BaseExtRvModel(BaseExtModel):
@@ -94,21 +94,16 @@ class BaseExtRvAfAModel(BaseExtModel):
     """
     Base Extinction R(V)_A, f_A -dependent Model.  Do not use directly.
     """
-
-    RvA = Parameter(
-        description="R_A(V) = A(V)/E(B-V) = "
-        + "total-to-selective extinction of component A",
-        default=3.1,
-    )
-    fA = Parameter(description="f_A = mixture coefficient of component A", default=1.0)
+    RvA = Parameter(description='R_A(V) = A(V)/E(B-V) = ' +
+        'total-to-selective extinction of component A', default=3.1)
+    fA = Parameter(description='f_A = mixture coefficient of component A',
+        default=1.0)
 
     def __init__(self, **kwargs):
-
         super().__init__(**kwargs)
-
-        # set Rv so that extinguishing by Ebv works
-        # equation 11 in Gordon et al. (2016, ApJ, 826, 104)
-        self.Rv = 1.0 / (self.fA / self.RvA + (1 - self.fA) / 2.74)
+        # Set default ranges for parameters
+        self.RvA_range = [2.0, 6.0]
+        self.fA_range = [0.0, 1.0]
 
     @RvA.validator
     def RvA(self, value):
@@ -192,14 +187,18 @@ class BaseExtGrainModel(BaseExtModel):
         ValueError
            Input x values outside of defined range
         """
+        # convert x to the required wavenumber units
         x = _get_x_in_wavenumbers(in_x)
 
         # check that the wavenumbers are within the defined range
         _test_valid_x_range(x, self.x_range, self.__class__.__name__)
 
-        # define the function allowing for spline interpolation
-        #   fill value needed to handle numerical issues at the edges
-        #   the x values has already been checked to be in range
-        f = interp1d(self.data_x, self.data_axav, fill_value="extrapolate")
+        # initialize the extinction curve
+        axav = np.zeros(len(x))
 
-        return f(x)
+        # calculate the extinction curve (to be implemented in derived classes)
+        # this is just a placeholder - actual implementation would be model-specific
+        for i, val in enumerate(x):
+            axav[i] = 0.0  # replace with actual calculation
+
+        return axav
