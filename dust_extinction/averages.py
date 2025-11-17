@@ -997,7 +997,7 @@ class CT06_MWLoc(BaseExtModel):
 
 
 class GCC09_MWAvg(BaseExtModel):
-    r"""
+    """
     Gordon, Cartledge, & Clayton (2009) Milky Way Average Extinction Curve
 
     Parameters
@@ -1045,59 +1045,57 @@ class GCC09_MWAvg(BaseExtModel):
                     yerr=ext_model.obsdata_axav_unc_bands,
                     fmt='g^', label='obsdata (Opt/NIR)')
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
-
     x_range = [0.3, 1.0 / 0.0912]
-
     Rv = 3.1
 
     def __init__(self, **kwargs):
-
         # get the tabulated information
         ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
-            # GCC09 sigma clipped average of 75 sightlines
-            a = Table.read(data_path / "GCC09_FUSE.dat", format="ascii.commented_header")
-            b = Table.read(data_path / "GCC09_IUE.dat", format="ascii.commented_header")
-            c = Table.read(data_path / "GCC09_PHOT.dat", format="ascii.commented_header")
+            # FUSE data
+            fuse = Table.read(data_path / "GCC09_FUSE.dat", 
+                            format="ascii.commented_header")
+            # IUE data
+            iue = Table.read(data_path / "GCC09_IUE.dat",
+                           format="ascii.commented_header")
+            # Optical/NIR data
+            bands = Table.read(data_path / "GCC09_bands.dat",
+                             format="ascii.commented_header")
 
         # FUSE range
-        self.obsdata_x_fuse = a["x"].data
-        self.obsdata_axav_fuse = a["ext"].data
-        self.obsdata_axav_unc_fuse = a["unc"].data
+        self.obsdata_x_fuse = 1.0 / fuse["wave"].data
+        self.obsdata_axav_fuse = fuse["ext"].data
+        self.obsdata_axav_unc_fuse = fuse["unc"].data
 
         # IUE range
-        self.obsdata_x_iue = b["x"].data
-        self.obsdata_axav_iue = b["ext"].data
-        self.obsdata_axav_unc_iue = b["unc"].data
+        self.obsdata_x_iue = 1.0 / iue["wave"].data
+        self.obsdata_axav_iue = iue["ext"].data
+        self.obsdata_axav_unc_iue = iue["unc"].data
 
         # Opt/NIR range
-        self.obsdata_x_bands = c["x"].data
-        self.obsdata_axav_bands = c["ext"].data
-        self.obsdata_axav_unc_bands = c["unc"].data
+        self.obsdata_x_bands = 1.0 / bands["wave"].data
+        self.obsdata_axav_bands = bands["ext"].data
+        self.obsdata_axav_unc_bands = bands["unc"].data
 
         # put them together
-        self.obsdata_x = np.concatenate(
-            (self.obsdata_x_fuse, self.obsdata_x_iue, self.obsdata_x_bands)
-        )
-        self.obsdata_axav = np.concatenate(
-            (self.obsdata_axav_fuse, self.obsdata_axav_iue, self.obsdata_axav_bands)
-        )
-        self.obsdata_axav_unc = np.concatenate(
-            (
-                self.obsdata_axav_unc_fuse,
-                self.obsdata_axav_unc_iue,
-                self.obsdata_axav_unc_bands,
-            )
-        )
+        self.obsdata_x = np.concatenate((self.obsdata_x_fuse,
+                                        self.obsdata_x_iue,
+                                        self.obsdata_x_bands))
+        self.obsdata_axav = np.concatenate((self.obsdata_axav_fuse,
+                                           self.obsdata_axav_iue,
+                                           self.obsdata_axav_bands))
+        self.obsdata_axav_unc = np.concatenate((self.obsdata_axav_unc_fuse,
+                                               self.obsdata_axav_unc_iue,
+                                               self.obsdata_axav_unc_bands))
 
         # accuracy of the observed data based on published table
-        self.obsdata_tolerance = 5e-1
+        self.obsdata_tolerance = 1e-6
 
         super().__init__(**kwargs)
 
@@ -1128,36 +1126,10 @@ class GCC09_MWAvg(BaseExtModel):
         # check that the wavenumbers are within the defined range
         _test_valid_x_range(x, self.x_range, self.__class__.__name__)
 
-        # P92 parameters fit to the data using uncs as weights
-        p92_fit = P92(
-            BKG_amp=203.805939127,
-            BKG_lambda=0.0508199427208,
-            BKG_b=88.0591826413,
-            BKG_n=2.0,
-            FUV_amp=5.33962141873,
-            FUV_lambda=0.08,
-            FUV_b=-0.777129536415,
-            FUV_n=3.88322376926,
-            NUV_amp=0.0447023090042,
-            NUV_lambda=0.217548391182,
-            NUV_b=-1.95723797612,
-            NUV_n=2.0,
-            SIL1_amp=0.00264935064935,
-            SIL1_lambda=9.7,
-            SIL1_b=-1.95,
-            SIL1_n=2.0,
-            SIL2_amp=0.00264935064935,
-            SIL2_lambda=18.0,
-            SIL2_b=-1.80,
-            SIL2_n=2.0,
-            FIR_amp=0.01589610389,
-            FIR_lambda=25.0,
-            FIR_b=0.0,
-            FIR_n=2.0,
-        )
+        # define the function allowing for spline interpolation
+        f = interp1d(self.obsdata_x, self.obsdata_axav)
 
-        # return A(x)/A(V)
-        return p92_fit(in_x)
+        return f(x)
 
 
 class F11_MWGC(BaseExtModel):
