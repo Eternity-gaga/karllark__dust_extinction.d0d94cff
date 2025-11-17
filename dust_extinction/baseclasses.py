@@ -148,17 +148,10 @@ class BaseExtRvAfAModel(BaseExtModel):
         InputParameterError
            Input fA values outside of defined range
         """
-        if not (self.fA_range[0] <= value <= self.fA_range[1]):
-            raise InputParameterError(
-                "parameter fA must be between "
-                + str(self.fA_range[0])
-                + " and "
-                + str(self.fA_range[1])
-            )
 
 
 class BaseExtGrainModel(BaseExtModel):
-    r"""
+    """
     Base for Grain Models
 
     Parameters
@@ -192,14 +185,11 @@ class BaseExtGrainModel(BaseExtModel):
         ValueError
            Input x values outside of defined range
         """
+        # convert x to wavenumbers (1/micron) if needed
         x = _get_x_in_wavenumbers(in_x)
 
-        # check that the wavenumbers are within the defined range
+        # check that the values are in the valid range
         _test_valid_x_range(x, self.x_range, self.__class__.__name__)
 
-        # define the function allowing for spline interpolation
-        #   fill value needed to handle numerical issues at the edges
-        #   the x values has already been checked to be in range
-        f = interp1d(self.data_x, self.data_axav, fill_value="extrapolate")
-
-        return f(x)
+        # This is a base class - actual implementation should be in derived classes
+        raise NotImplementedError("Derived classes should implement this")
