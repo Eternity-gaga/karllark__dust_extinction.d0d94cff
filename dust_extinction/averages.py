@@ -1509,12 +1509,10 @@ class D22_MWAvg(BaseExtModel):
         # check that the wavenumbers are within the defined range
         _test_valid_x_range(x, self.x_range, self.__class__.__name__)
 
-        # setup the model
-        d22_fit = PowerLaw1D(alpha=1.71, amplitude=0.386, x_0=1.0)
+        # define the function allowing for spline interpolation
+        f = interp1d(self.obsdata_x, self.obsdata_axav)
 
-        # return A(x)/A(V)
-        # Note that model in D22 was done versus wavelength in microns
-        return d22_fit(1.0 / x)
+        return f(x)
 
 
 class G24_SMCAvg(BaseExtModel):
