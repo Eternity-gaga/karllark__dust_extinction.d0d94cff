@@ -333,7 +333,7 @@ class FM90(Fittable1DModel):
 
 
 class FM90_B3(Fittable1DModel):
-    r"""
+    """
     Fitzpatrick & Massa (1990) 6 parameter ultraviolet shape model
     Version with bump amplitude B3 = C3/gamma^2
 
@@ -391,22 +391,20 @@ class FM90_B3(Fittable1DModel):
         ext_model = FM90_B3(C1=0.0, C2=0.0, B3=0.0)
         ax.plot(x,ext_model(x),label='FUV rise term')
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
-        ax.set_ylabel(r'$E(\lambda - V)/E(B - V)$')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
+        ax.set_ylabel(r'$E(\\lambda - V)/E(B - V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
     n_inputs = 1
     n_outputs = 1
-
-    C1 = Parameter(description="linear term: y-intercept", default=0.10)
-    C2 = Parameter(description="linear term: slope", default=0.70)
-    B3 = Parameter(description="bump: amplitude", default=3.23)
-    C4 = Parameter(description="FUV rise: amplitude", default=0.41)
-    xo = Parameter(description="bump: centroid", default=4.60, min=0.0)
-    gamma = Parameter(description="bump: width", default=0.99, min=0.0)
-
+    C1 = Parameter(description='linear term: y-intercept', default=0.1)
+    C2 = Parameter(description='linear term: slope', default=0.7)
+    B3 = Parameter(description='bump: amplitude', default=3.23)
+    C4 = Parameter(description='FUV rise: amplitude', default=0.41)
+    xo = Parameter(description='bump: centroid', default=4.6, min=0.0)
+    gamma = Parameter(description='bump: width', default=0.99, min=0.0)
     x_range = x_range_FM90
 
     @staticmethod
@@ -440,9 +438,10 @@ class FM90_B3(Fittable1DModel):
         # linear term
         exvebv = C1 + C2 * x
 
-        # bump term
+        # bump term - calculate C3 from B3 and gamma
+        C3 = B3 * gamma**2
         x2 = x**2
-        exvebv += (B3 * gamma**2) * (x2 / ((x2 - xo**2) ** 2 + x2 * (gamma**2)))
+        exvebv += C3 * (x2 / ((x2 - xo**2) ** 2 + x2 * (gamma**2)))
 
         # FUV rise term
         fnuv_indxs = np.where(x >= 5.9)
