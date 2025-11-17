@@ -268,8 +268,6 @@ class D03(BaseExtGrainModel):
                 col_ends=(11, 18, 25, 35),
             )
 
-        self.data_x = 1.0 / a["wave"].data
-
         # normalized by wavelength closest to V band
         sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
 
