@@ -53,7 +53,7 @@ class BaseExtModel(Model):
             Av = self.Rv * Ebv
 
         # return fractional extinction
-        return np.power(10.0, -0.4 * axav * Av)
+        return np.power(10.0, -0.4 / axav * Av)
 
 
 class BaseExtRvModel(BaseExtModel):
@@ -103,12 +103,8 @@ class BaseExtRvAfAModel(BaseExtModel):
     fA = Parameter(description="f_A = mixture coefficient of component A", default=1.0)
 
     def __init__(self, **kwargs):
-
-        super().__init__(**kwargs)
-
-        # set Rv so that extinguishing by Ebv works
-        # equation 11 in Gordon et al. (2016, ApJ, 826, 104)
-        self.Rv = 1.0 / (self.fA / self.RvA + (1 - self.fA) / 2.74)
+        """TODO: Implement this function"""
+        super(BaseExtRvAfAModel, self).__init__(**kwargs)
 
     @RvA.validator
     def RvA(self, value):
@@ -125,13 +121,6 @@ class BaseExtRvAfAModel(BaseExtModel):
         InputParameterError
            Input R_A(V) values outside of defined range
         """
-        if not (self.RvA_range[0] <= value <= self.RvA_range[1]):
-            raise InputParameterError(
-                "parameter RvA must be between "
-                + str(self.RvA_range[0])
-                + " and "
-                + str(self.RvA_range[1])
-            )
 
     @fA.validator
     def fA(self, value):
@@ -148,13 +137,6 @@ class BaseExtRvAfAModel(BaseExtModel):
         InputParameterError
            Input fA values outside of defined range
         """
-        if not (self.fA_range[0] <= value <= self.fA_range[1]):
-            raise InputParameterError(
-                "parameter fA must be between "
-                + str(self.fA_range[0])
-                + " and "
-                + str(self.fA_range[1])
-            )
 
 
 class BaseExtGrainModel(BaseExtModel):
