@@ -115,22 +115,6 @@ def _curve_F99_method(
     # optical/NIR points in input x
     (indxs_opir,) = np.where(x < x_cutval_uv)
 
-    if len(indxs_opir) > 0:
-        # spline points
-        x_splineval_optir = optnir_axav_x
-
-        # determine optical/IR values at spline points
-        y_splineval_optir = optnir_axav_y
-
-        # add in zero extinction at infinite wavelength
-        x_splineval_optir = np.insert(x_splineval_optir, 0, 0.0)
-        y_splineval_optir = np.insert(y_splineval_optir, 0, 0.0)
-
-        spline_x = np.concatenate([x_splineval_optir, x_splineval_uv])
-        spline_y = np.concatenate([y_splineval_optir, y_splineval_uv])
-        spline_rep = interpolate.splrep(spline_x, spline_y)
-        axav[indxs_opir] = interpolate.splev(x[indxs_opir], spline_rep, der=0)
-
     # return A(x)/A(V)
     return axav
 
