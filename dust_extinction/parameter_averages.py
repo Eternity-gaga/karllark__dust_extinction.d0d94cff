@@ -133,16 +133,16 @@ class CCM89(BaseExtRvModel):
 
         # NUV
         a[nuv_indxs] = (
-            1.752 - 0.316 * x[nuv_indxs] - 0.104 / ((x[nuv_indxs] - 4.67) ** 2 + 0.341)
+            1.752 - 0.316 * x[nuv_indxs] - 0.104 / (x[nuv_indxs] + 0.341)
         )
         b[nuv_indxs] = (
-            -3.09 + 1.825 * x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 2 + 0.263)
+            -3.09 + x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 2 + 0.263)
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.04473 * (y**2) - 0.009779 * (y**3)
-        b[fnuv_indxs] += 0.2130 * (y**2) + 0.1207 * (y**3)
+        a[fnuv_indxs] += -0.04473 - 0.009779 * (y**3)
+        b[fnuv_indxs] += 0.2130 + 0.1207 * (y**3)
 
         # FUV
         y = x[fuv_indxs] - 8.0
@@ -1347,7 +1347,7 @@ class D22(BaseExtRvModel):
         return a + b * (1.0 / Rv - 1 / 3.1)
 
 
-class G23(BaseExtRvModel):
+class G23():
     r"""
     Gordon et al. (2023) Milky Way R(V) dependent model
 

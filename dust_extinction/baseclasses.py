@@ -60,11 +60,8 @@ class BaseExtRvModel(BaseExtModel):
     """
     Base Extinction R(V)-dependent Model.  Do not use directly.
     """
-
-    Rv = Parameter(
-        description="R(V) = A(V)/E(B-V) = " + "total-to-selective extinction",
-        default=3.1,
-    )
+    Rv = Parameter(description='R(V) = A(V)/E(B-V) = ' +
+        'total-to-selective extinction', default=3.1)
 
     @Rv.validator
     def Rv(self, value):
