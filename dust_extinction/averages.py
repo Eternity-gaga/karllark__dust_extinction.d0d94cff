@@ -694,7 +694,7 @@ class G03_LMC2(BaseExtModel):
 
 
 class I05_MWAvg(BaseExtModel):
-    r"""
+    """
     Indebetouw et al (2005) MW Average Extinction Curve
 
     Parameters
@@ -732,32 +732,19 @@ class I05_MWAvg(BaseExtModel):
         ax.plot(1.0/ext_model.obsdata_x, ext_model.obsdata_axav, 'ko',
                 label='obsdata')
 
-        ax.set_xlabel(r'$\lambda$ [$\mu m$]')
+        ax.set_xlabel(r'$\\lambda$ [$\\mu m$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
-
     x_range = [1.0 / 7.76, 1.0 / 1.24]
-
-    Rv = 3.1  # assumed!
-
-    # fmt: off
-    obsdata_x = 1.0 / np.array(
-        [1.24, 1.664, 2.164, 3.545, 4.442, 5.675, 7.760]
-    )
-    obsdata_axav = np.array(
-        [2.50, 1.55, 1.00, 0.56, 0.43, 0.43, 0.43]
-    ) * 0.112  # ak/av = 0.112 (F19, Rv = 3.1)
-
-    obsdata_axav_unc = np.array(
-        [0.15, 0.08, 0.0, 0.06, 0.08, 0.10, 0.10]
-    ) * 0.112  # ak/av = 0.112 (F19, Rv = 3.1)
-    # fmt: on
-
-    # accuracy of the observed data based on published table
-    obsdata_tolerance = 1e-6
+    Rv = 3.1
+    obsdata_x = 1.0 / np.array([1.24, 1.664, 2.164, 3.545, 4.442, 5.675, 7.76])
+    obsdata_axav = np.array([2.5, 1.55, 1.0, 0.56, 0.43, 0.43, 0.43]) * 0.112
+    obsdata_axav_unc = np.array([0.15, 0.08, 0.0, 0.06, 0.08, 0.1, 0.1]
+        ) * 0.112
+    obsdata_tolerance = 1e-06
 
     def evaluate(self, in_x):
         """
@@ -786,7 +773,7 @@ class I05_MWAvg(BaseExtModel):
         # check that the wavenumbers are within the defined range
         _test_valid_x_range(x, self.x_range, self.__class__.__name__)
 
-        # define the function allowing for spline interpolation
+        # define the function using simple linear interpolation
         f = interp1d(self.obsdata_x, self.obsdata_axav)
 
         return f(x)
