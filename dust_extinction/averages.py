@@ -1405,7 +1405,7 @@ class G21_MWAvg(BaseExtModel):
 
 
 class D22_MWAvg(BaseExtModel):
-    r"""
+    """
     Decleir et al. (2022) Milky Way Average Extinction Curve
 
     Parameters
@@ -1449,7 +1449,7 @@ class D22_MWAvg(BaseExtModel):
             label="obsdata",
         )
 
-        ax.set_xlabel(r"$\lambda$ [$\mu m$]")
+        ax.set_xlabel(r"$\\lambda$ [$\\mu m$]")
         ax.set_ylabel(r"$A(x)/A(V)$")
 
         ax.set_xscale("log")
@@ -1459,26 +1459,21 @@ class D22_MWAvg(BaseExtModel):
         plt.show()
 
     """
-
     x_range = [1.0 / 5.0, 1.0 / 0.8]
-
     Rv = 3.12
 
     def __init__(self, **kwargs):
-
         # get the tabulated information
         ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
-            # D22 sigma clipped average of 13 diffuse sightlines
-            a = Table.read(data_path / "D22.dat", format="ascii.commented_header")
+            a = Table.read(data_path / "D22_MWAvg.dat", format="ascii.commented_header")
 
-        # Spex data
-        self.obsdata_x = 1.0 / a["wavelength[micron]"].data
-        self.obsdata_axav = a["ave"].data
-        self.obsdata_axav_unc = a["ave_unc"].data
+        self.obsdata_x = 1.0 / a["wave"].data
+        self.obsdata_axav = a["ext"].data
+        self.obsdata_axav_unc = a["unc"].data
 
         # accuracy of the observed data based on published table
-        self.obsdata_tolerance = 0.2  # check
+        self.obsdata_tolerance = 1e-6
 
         super().__init__(**kwargs)
 
@@ -1509,12 +1504,10 @@ class D22_MWAvg(BaseExtModel):
         # check that the wavenumbers are within the defined range
         _test_valid_x_range(x, self.x_range, self.__class__.__name__)
 
-        # setup the model
-        d22_fit = PowerLaw1D(alpha=1.71, amplitude=0.386, x_0=1.0)
+        # define the function allowing for spline interpolation
+        f = interp1d(self.obsdata_x, self.obsdata_axav)
 
-        # return A(x)/A(V)
-        # Note that model in D22 was done versus wavelength in microns
-        return d22_fit(1.0 / x)
+        return f(x)
 
 
 class G24_SMCAvg(BaseExtModel):
