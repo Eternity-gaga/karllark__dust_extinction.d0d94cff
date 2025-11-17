@@ -664,7 +664,7 @@ class VCG04(BaseExtRvModel):
 
 
 class GCC09(BaseExtRvModel):
-    r"""
+    """
     Grodon, Cartledge, & Clayton (2009) Milky Way R(V) dependent model
 
     Parameters
@@ -706,13 +706,12 @@ class GCC09(BaseExtRvModel):
            ext_model = GCC09(Rv=cur_Rv)
            ax.plot(x,ext_model(x),label='R(V) = ' + str(cur_Rv))
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
-
     Rv_range = [2.0, 6.0]
     x_range = x_range_GCC09
 
@@ -752,23 +751,29 @@ class GCC09(BaseExtRvModel):
         b = np.zeros(n_x)
 
         # define the ranges
-        nuv_indxs = np.where(np.logical_and(3.3 <= x, x <= 11.0))
-        fnuv_indxs = np.where(np.logical_and(5.9 <= x, x <= 11.0))
+        nuv_indxs = np.where(np.logical_and(3.3 <= x, x <= 8.0))
+        fnuv_indxs = np.where(np.logical_and(5.9 <= x, x <= 8))
+        fuv_indxs = np.where(np.logical_and(8 < x, x <= 11))
 
         # NUV
         a[nuv_indxs] = (
-            1.894
-            - 0.373 * x[nuv_indxs]
-            - 0.0101 / ((x[nuv_indxs] - 4.57) ** 2 + 0.0384)
+            1.808 - 0.215 * x[nuv_indxs] - 0.134 / ((x[nuv_indxs] - 4.558) ** 2 + 0.566)
         )
         b[nuv_indxs] = (
-            -3.490 + 2.057 * x[nuv_indxs] + 0.706 / ((x[nuv_indxs] - 4.59) ** 2 + 0.169)
+            -2.350
+            + 1.403 * x[nuv_indxs]
+            + 1.103 / ((x[nuv_indxs] - 4.587) ** 2 + 0.263)
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.110 * (y**2) - 0.0100 * (y**3)
-        b[fnuv_indxs] += 0.531 * (y**2) + 0.0544 * (y**3)
+        a[fnuv_indxs] += -0.0077 * (y**2) - 0.0030 * (y**3)
+        b[fnuv_indxs] += 0.2060 * (y**2) + 0.0550 * (y**3)
+
+        # FUV
+        y = x[fuv_indxs] - 8.0
+        a[fuv_indxs] = np.polyval((-0.101, 0.165, -0.291, -1.073), y)
+        b[fuv_indxs] = np.polyval((0.462, -0.253, 3.309, 13.67), y)
 
         # return A(x)/A(V)
         return a + b / Rv
