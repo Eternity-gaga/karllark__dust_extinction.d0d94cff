@@ -41,8 +41,6 @@ class BaseExtModel(Model):
         frac_ext: np array (float)
            fractional extinction as a function of x
         """
-        # get the extinction curve
-        axav = self(x)
 
         # check that av or ebv is set
         if (Av is None) and (Ebv is None):
