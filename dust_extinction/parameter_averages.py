@@ -750,9 +750,6 @@ class GCC09(BaseExtRvModel):
         n_x = len(x)
         a = np.zeros(n_x)
         b = np.zeros(n_x)
-
-        # define the ranges
-        nuv_indxs = np.where(np.logical_and(3.3 <= x, x <= 11.0))
         fnuv_indxs = np.where(np.logical_and(5.9 <= x, x <= 11.0))
 
         # NUV
@@ -761,13 +758,6 @@ class GCC09(BaseExtRvModel):
             - 0.373 * x[nuv_indxs]
             - 0.0101 / ((x[nuv_indxs] - 4.57) ** 2 + 0.0384)
         )
-        b[nuv_indxs] = (
-            -3.490 + 2.057 * x[nuv_indxs] + 0.706 / ((x[nuv_indxs] - 4.59) ** 2 + 0.169)
-        )
-
-        # far-NUV
-        y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.110 * (y**2) - 0.0100 * (y**3)
         b[fnuv_indxs] += 0.531 * (y**2) + 0.0544 * (y**3)
 
         # return A(x)/A(V)
