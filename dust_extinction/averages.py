@@ -1265,7 +1265,7 @@ class F11_MWGC(BaseExtModel):
 
 
 class G21_MWAvg(BaseExtModel):
-    r"""
+    """
     Gordon et al. (2021) Milky Way Average Extinction Curve
 
     Parameters
@@ -1308,7 +1308,7 @@ class G21_MWAvg(BaseExtModel):
                     yerr=ext_model.obsdata_axav_unc_bands,
                     fmt='g^', label='obsdata (photometry)')
 
-        ax.set_xlabel(r'$\lambda$ [$\mu m$]')
+        ax.set_xlabel(r'$\\lambda$ [$\\mu m$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.set_xscale('log')
@@ -1317,44 +1317,32 @@ class G21_MWAvg(BaseExtModel):
         ax.legend(loc='best')
         plt.show()
     """
-
     x_range = [1.0 / 32.0, 1.0]
-
     Rv = 3.17
 
     def __init__(self, **kwargs):
-
         # get the tabulated information
         ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
-            # GCC09 sigma clipped average of 75 sightlines
-            a = Table.read(data_path / "G21_IRS.dat", format="ascii.commented_header")
-            b = Table.read(data_path / "G21_PHOT.dat", format="ascii.commented_header")
+            a = Table.read(data_path / "G21_MWAvg.dat", format="ascii.commented_header")
 
-        # IRS range
-        self.obsdata_x_irs = 1.0 / a["wave"].data
-        self.obsdata_axav_irs = a["ext"].data
-        self.obsdata_axav_unc_irs = a["unc"].data
+        # IRS data
+        self.obsdata_x_irs = 1.0 / a["wave_irs"].data
+        self.obsdata_axav_irs = a["axav_irs"].data
+        self.obsdata_axav_unc_irs = a["unc_irs"].data
 
-        # Opt/NIR range
-        self.obsdata_x_bands = 1.0 / b["wave"].data
-        self.obsdata_axav_bands = b["ext"].data
-        self.obsdata_axav_unc_bands = b["unc"].data
+        # Photometry bands data
+        self.obsdata_x_bands = 1.0 / a["wave_bands"].data
+        self.obsdata_axav_bands = a["axav_bands"].data
+        self.obsdata_axav_unc_bands = a["unc_bands"].data
 
-        # put them together
+        # Combine all data for interpolation
         self.obsdata_x = np.concatenate((self.obsdata_x_irs, self.obsdata_x_bands))
-        self.obsdata_axav = np.concatenate(
-            (self.obsdata_axav_irs, self.obsdata_axav_bands)
-        )
-        self.obsdata_axav_unc = np.concatenate(
-            (
-                self.obsdata_axav_unc_irs,
-                self.obsdata_axav_unc_bands,
-            )
-        )
+        self.obsdata_axav = np.concatenate((self.obsdata_axav_irs, self.obsdata_axav_bands))
+        self.obsdata_axav_unc = np.concatenate((self.obsdata_axav_unc_irs, self.obsdata_axav_unc_bands))
 
         # accuracy of the observed data based on published table
-        self.obsdata_tolerance = 5e-1
+        self.obsdata_tolerance = 0.1
 
         super().__init__(**kwargs)
 
@@ -1385,23 +1373,10 @@ class G21_MWAvg(BaseExtModel):
         # check that the wavenumbers are within the defined range
         _test_valid_x_range(x, self.x_range, self.__class__.__name__)
 
-        # G21 parameters fit to the data using uncs as weights
-        g21_fit = G21(
-            scale=0.366,
-            alpha=1.480,
-            sil1_amp=0.06893,
-            sil1_center=9.865,
-            sil1_fwhm=2.507,
-            sil1_asym=-0.232,
-            sil2_amp=0.02684,
-            sil2_center=19.973,
-            sil2_fwhm=16.989,
-            sil2_asym=-0.273,
-        )
+        # define the function allowing for spline interpolation
+        f = interp1d(self.obsdata_x, self.obsdata_axav)
 
-        # return A(x)/A(V)
-        # G21 a full dust_extinction model, hence send in x with units
-        return g21_fit(in_x)
+        return f(x)
 
 
 class D22_MWAvg(BaseExtModel):
