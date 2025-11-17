@@ -154,7 +154,7 @@ class CCM89(BaseExtRvModel):
 
 
 class O94(BaseExtRvModel):
-    r"""
+    """
     O'Donnell (1994) Milky Way R(V) dependent model
 
     Parameters
@@ -193,13 +193,12 @@ class O94(BaseExtRvModel):
            ext_model = O94(Rv=cur_Rv)
            ax.plot(x,ext_model(x),label='R(V) = ' + str(cur_Rv))
 
-        ax.set_xlabel(r'$x$ [$\mu m^{-1}$]')
+        ax.set_xlabel(r'$x$ [$\\mu m^{-1}$]')
         ax.set_ylabel(r'$A(x)/A(V)$')
 
         ax.legend(loc='best')
         plt.show()
     """
-
     Rv_range = [2.0, 6.0]
     x_range = x_range_O94
 
@@ -243,21 +242,21 @@ class O94(BaseExtRvModel):
         fnuv_indxs = np.where(np.logical_and(5.9 <= x, x <= 8))
         fuv_indxs = np.where(np.logical_and(8 < x, x <= 10))
 
-        # Infrared
+        # Infrared (same as CCM89)
         y = x[ir_indxs] ** 1.61
         a[ir_indxs] = 0.574 * y
         b[ir_indxs] = -0.527 * y
 
-        # NIR/optical
+        # Optical (updated from CCM89)
         y = x[opt_indxs] - 1.82
         a[opt_indxs] = np.polyval(
-            (-0.505, 1.647, -0.827, -1.718, 1.137, 0.701, -0.609, 0.104, 1), y
+            (0.32999, -0.7753, 0.01979, 0.72085, -0.02427, -0.50447, 0.17699, 1), y
         )
         b[opt_indxs] = np.polyval(
-            (3.347, -10.805, 5.491, 11.102, -7.985, -3.989, 2.908, 1.952, 0), y
+            (-2.09002, 5.3026, -0.62251, -5.38434, 1.07233, 2.28305, 1.41338, 0), y
         )
 
-        # NUV
+        # NUV (same as CCM89)
         a[nuv_indxs] = (
             1.752 - 0.316 * x[nuv_indxs] - 0.104 / ((x[nuv_indxs] - 4.67) ** 2 + 0.341)
         )
@@ -265,12 +264,12 @@ class O94(BaseExtRvModel):
             -3.09 + 1.825 * x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 2 + 0.263)
         )
 
-        # far-NUV
+        # far-NUV (same as CCM89)
         y = x[fnuv_indxs] - 5.9
         a[fnuv_indxs] += -0.04473 * (y**2) - 0.009779 * (y**3)
         b[fnuv_indxs] += 0.2130 * (y**2) + 0.1207 * (y**3)
 
-        # FUV
+        # FUV (same as CCM89)
         y = x[fuv_indxs] - 8.0
         a[fuv_indxs] = np.polyval((-0.070, 0.137, -0.628, -1.073), y)
         b[fuv_indxs] = np.polyval((0.374, -0.42, 4.257, 13.67), y)
