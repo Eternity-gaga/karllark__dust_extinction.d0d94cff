@@ -1289,15 +1289,24 @@ class D22(BaseExtRvModel):
     x_range = [1 / 4.0, 1 / 0.80]
 
     def __init__(self, Rv=3.1, **kwargs):
-
+        """
+        Initialize D22 extinction model
+    
+        Parameters
+        ----------
+        Rv : float, optional
+            R(V) = A(V)/E(B-V), by default 3.1
+        **kwargs : dict
+            Additional parameters passed to parent class
+        """
         # get the tabulated information
         ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
-            a = Table.read(data_path / "D22_Rv_slope.dat", format="ascii")
-
-        # setup spline interpolation
-        self.spline_rep = interpolate.splrep(a["wavelength[micron]"].data, a["slope"])
-
+            a = Table.read(data_path / "D22_tabulated.dat", format="ascii")
+    
+        # setup spline interpolation for slopes (b coefficients)
+        self.spline_rep = interpolate.splrep(a["wave"].data, a["slope"].data)
+    
         super().__init__(Rv, **kwargs)
 
     def evaluate(self, in_x, Rv):
