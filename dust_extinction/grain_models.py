@@ -345,11 +345,6 @@ class ZDA04(BaseExtGrainModel):
 
         # get the tabulated information
         ref = importlib_resources.files("dust_extinction") / "data"
-        with importlib_resources.as_file(ref) as data_path:
-            a = Table.read(
-                data_path / filename,
-                format="ascii.basic",
-            )
 
         self.data_x = 1.0 / a["lam[um]"].data
 
