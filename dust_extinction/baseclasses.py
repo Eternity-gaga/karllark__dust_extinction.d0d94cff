@@ -41,8 +41,6 @@ class BaseExtModel(Model):
         frac_ext: np array (float)
            fractional extinction as a function of x
         """
-        # get the extinction curve
-        axav = self(x)
 
         # check that av or ebv is set
         if (Av is None) and (Ebv is None):
@@ -148,13 +146,6 @@ class BaseExtRvAfAModel(BaseExtModel):
         InputParameterError
            Input fA values outside of defined range
         """
-        if not (self.fA_range[0] <= value <= self.fA_range[1]):
-            raise InputParameterError(
-                "parameter fA must be between "
-                + str(self.fA_range[0])
-                + " and "
-                + str(self.fA_range[1])
-            )
 
 
 class BaseExtGrainModel(BaseExtModel):
