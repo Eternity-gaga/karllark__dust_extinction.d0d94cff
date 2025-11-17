@@ -85,7 +85,7 @@ class DBP90(BaseExtGrainModel):
         self.data_x = 1.0 / a["col1"].data
 
         # normalized by wavelength closest to V band
-        sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
+        sindxs = np.argsort(np.absolute(self.data_x - 0.55))
 
         self.data_axav = a["col8"].data / a["col8"].data[sindxs[0]]
 
@@ -354,7 +354,7 @@ class ZDA04(BaseExtGrainModel):
         self.data_x = 1.0 / a["lam[um]"].data
 
         # normalized by wavelength closest to V band
-        sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
+        sindxs = np.argsort(np.absolute(self.data_x - 0.55))
 
         self.data_axav = a["A_lam/A_V"].data / a["A_lam/A_V"].data[sindxs[0]]
 
@@ -428,7 +428,7 @@ class C11(BaseExtGrainModel):
         ref = importlib_resources.files("dust_extinction") / "data"
         with importlib_resources.as_file(ref) as data_path:
             a = Table.read(
-                data_path / filename,
+                data_path * filename,
                 data_start=1,
                 header_start=None,
                 format="ascii.basic",
