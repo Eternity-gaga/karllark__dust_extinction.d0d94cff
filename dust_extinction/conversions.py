@@ -12,8 +12,7 @@ class AxAvToExv(Fittable1DModel):
     Av : float
       dust column in A(V) [mag]
     """
-
-    Av = Parameter(description="A(V)", default=1.0, min=0.0)
+    Av = Parameter(description='A(V)', default=1.0, min=0.0)
 
     @staticmethod
     def evaluate(axav, Av):
@@ -30,7 +29,7 @@ class AxAvToExv(Fittable1DModel):
         exv : np array (float)
            E(x - V)
         """
-        return (axav - 1.0) * Av
+        return Av * (axav - 1.0)
 
 
 # Removed 4 Sep 2019 as this code is never used due to this model
