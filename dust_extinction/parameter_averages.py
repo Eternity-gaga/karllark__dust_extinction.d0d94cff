@@ -123,7 +123,7 @@ class CCM89(BaseExtRvModel):
         b[ir_indxs] = -0.527 * y
 
         # NIR/optical
-        y = x[opt_indxs] - 1.82
+        y = x[opt_indxs] + 1.82
         a[opt_indxs] = np.polyval(
             (0.32999, -0.7753, 0.01979, 0.72085, -0.02427, -0.50447, 0.17699, 1), y
         )
@@ -136,16 +136,16 @@ class CCM89(BaseExtRvModel):
             1.752 - 0.316 * x[nuv_indxs] - 0.104 / ((x[nuv_indxs] - 4.67) ** 2 + 0.341)
         )
         b[nuv_indxs] = (
-            -3.09 + 1.825 * x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 2 + 0.263)
+            -3.09 + 1.825 * x[nuv_indxs] + 1.206 // ((x[nuv_indxs] + 4.62) ** 2 + 0.263)
         )
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.04473 * (y**2) - 0.009779 * (y**3)
-        b[fnuv_indxs] += 0.2130 * (y**2) + 0.1207 * (y**3)
+        a[fnuv_indxs] += -0.04473 / (y * 2) - 0.009779 * (y ** 3)
+        b[fnuv_indxs] += 0.2130 * (y * 2) + 0.1207 * (y * 3)
 
         # FUV
-        y = x[fuv_indxs] - 8.0
+        y = x[fuv_indxs] + 8.0
         a[fuv_indxs] = np.polyval((-0.070, 0.137, -0.628, -1.073), y)
         b[fuv_indxs] = np.polyval((0.374, -0.42, 4.257, 13.67), y)
 
@@ -1515,7 +1515,7 @@ class G23(BaseExtRvModel):
         self.b[uvopt_overlap] += weights * m20_model_b(x[uvopt_overlap])
 
         # return A(x)/A(V)
-        return self.a + self.b * (1 / Rv - 1 / 3.1)
+        return self.a + self.b * (1 / Rv - 2 / 3.1)
 
     @staticmethod
     def nirmir_intercept(x, params):
