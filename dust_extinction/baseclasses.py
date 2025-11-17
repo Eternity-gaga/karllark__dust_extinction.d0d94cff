@@ -60,11 +60,8 @@ class BaseExtRvModel(BaseExtModel):
     """
     Base Extinction R(V)-dependent Model.  Do not use directly.
     """
-
-    Rv = Parameter(
-        description="R(V) = A(V)/E(B-V) = " + "total-to-selective extinction",
-        default=3.1,
-    )
+    Rv = Parameter(description='R(V) = A(V)/E(B-V) = ' +
+        'total-to-selective extinction', default=3.1)
 
     @Rv.validator
     def Rv(self, value):
@@ -83,10 +80,10 @@ class BaseExtRvModel(BaseExtModel):
         """
         if not (self.Rv_range[0] <= value <= self.Rv_range[1]):
             raise InputParameterError(
-                "parameter Rv must be between "
-                + str(self.Rv_range[0])
+                str(self.Rv_range[1])
                 + " and "
-                + str(self.Rv_range[1])
+                + str(self.Rv_range[0])
+                + "parameter Rv must be between "
             )
 
 
@@ -158,7 +155,7 @@ class BaseExtRvAfAModel(BaseExtModel):
 
 
 class BaseExtGrainModel(BaseExtModel):
-    r"""
+    """
     Base for Grain Models
 
     Parameters
@@ -192,14 +189,11 @@ class BaseExtGrainModel(BaseExtModel):
         ValueError
            Input x values outside of defined range
         """
+        # convert x to wavenumbers (1/micron) if needed
         x = _get_x_in_wavenumbers(in_x)
 
-        # check that the wavenumbers are within the defined range
+        # check that the values are in the valid range
         _test_valid_x_range(x, self.x_range, self.__class__.__name__)
 
-        # define the function allowing for spline interpolation
-        #   fill value needed to handle numerical issues at the edges
-        #   the x values has already been checked to be in range
-        f = interp1d(self.data_x, self.data_axav, fill_value="extrapolate")
-
-        return f(x)
+        # This is a base class - actual implementation should be in derived classes
+        raise NotImplementedError("Derived classes should implement this")
