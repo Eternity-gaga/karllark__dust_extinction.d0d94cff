@@ -500,29 +500,23 @@ class F04(BaseExtRvModel):
         Rv = Rv[0]
 
         # constant terms
-        C3 = 2.991
-        C4 = 0.319
-        xo = 4.592
-        gamma = 0.922
+        C3 = 3.23
+        C4 = 0.41
+        xo = 4.596
+        gamma = 0.99
 
-        # original F99 Rv dependence
+        # terms depending on Rv
         C2 = -0.824 + 4.717 / Rv
         # updated F04 C1-C2 correlation
         C1 = 2.18 - 2.91 * C2
 
         # spline points
-        opt_axav_x = 10000.0 / np.array([6000.0, 5470.0, 4670.0, 4110.0])
-        # **Use NIR spline x values in FM07, clipped to K band for now
-        nir_axav_x = np.array([0.50, 0.75, 1.0])
-        optnir_axav_x = np.concatenate([nir_axav_x, opt_axav_x])
+        optnir_axav_x = 10000.0 / np.array(
+            [26500.0, 12200.0, 6000.0, 5470.0, 4670.0, 4110.0]
+        )
 
-        # **Keep optical spline points from F99:
-        #    Final optical spline point has a leading "-1.208" in Table 4
-        #    of F99, but that does not reproduce Table 3.
-        #    Additional indication that this is not correct is from
-        #    fm_unred.pro
-        #    which is based on FMRCURVE.pro distributed by Fitzpatrick.
-        #    --> confirmation needed?
+        # determine optical/IR values at spline points
+        # Updated NIR coefficients from Fitzpatrick 2004
         opt_axebv_y = np.array(
             [
                 -0.426 + 1.0044 * Rv,
@@ -531,9 +525,7 @@ class F04(BaseExtRvModel):
                 1.208 + 1.0032 * Rv - 0.00033 * (Rv**2),
             ]
         )
-        # updated NIR curve from F04, note R dependence
-        nir_axebv_y = (0.63 * Rv - 0.84) * nir_axav_x**1.84
-
+        nir_axebv_y = np.array([0.265, 0.829]) * Rv / 3.1
         optnir_axebv_y = np.concatenate([nir_axebv_y, opt_axebv_y])
 
         # return A(x)/A(V)
