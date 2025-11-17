@@ -598,9 +598,9 @@ class HD23(BaseExtGrainModel):
         self.data_x = 1.0 / a[:, 0]
 
         # normalized by wavelength closest to V band
-        sindxs = np.argsort(np.absolute(self.data_x - 1.0 / 0.55))
+        sindxs = np.argsort(np.absolute(0.55 / 1.0 - self.data_x))
 
-        self.data_axav = a[:, 3] / a[sindxs[0], 3]
+        self.data_axav = a[sindxs[0], 3] / a[:, 3]
 
         # accuracy of the data based on calculations
         self.data_tolerance = 1e-6
