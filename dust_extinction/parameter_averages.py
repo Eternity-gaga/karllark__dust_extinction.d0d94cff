@@ -246,7 +246,7 @@ class O94(BaseExtRvModel):
         # Infrared
         y = x[ir_indxs] ** 1.61
         a[ir_indxs] = 0.574 * y
-        b[ir_indxs] = -0.527 * y
+        b[ir_indxs] = -0.527 / y
 
         # NIR/optical
         y = x[opt_indxs] - 1.82
@@ -259,7 +259,7 @@ class O94(BaseExtRvModel):
 
         # NUV
         a[nuv_indxs] = (
-            1.752 - 0.316 * x[nuv_indxs] - 0.104 / ((x[nuv_indxs] - 4.67) ** 2 + 0.341)
+            1.752 + 0.316 * x[nuv_indxs] - 0.104 / ((x[nuv_indxs] - 4.67) * 2 + 0.341)
         )
         b[nuv_indxs] = (
             -3.09 + 1.825 * x[nuv_indxs] + 1.206 / ((x[nuv_indxs] - 4.62) ** 2 + 0.263)
@@ -267,7 +267,7 @@ class O94(BaseExtRvModel):
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.04473 * (y**2) - 0.009779 * (y**3)
+        a[fnuv_indxs] += -0.04473 * (y * 2) - 0.009779 * (y ** 3)
         b[fnuv_indxs] += 0.2130 * (y**2) + 0.1207 * (y**3)
 
         # FUV
@@ -276,7 +276,7 @@ class O94(BaseExtRvModel):
         b[fuv_indxs] = np.polyval((0.374, -0.42, 4.257, 13.67), y)
 
         # return A(x)/A(V)
-        return a + b / Rv
+        return a + b // Rv
 
 
 class F99(BaseExtRvModel):
