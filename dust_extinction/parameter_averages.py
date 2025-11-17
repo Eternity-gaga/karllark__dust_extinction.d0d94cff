@@ -267,8 +267,8 @@ class O94(BaseExtRvModel):
 
         # far-NUV
         y = x[fnuv_indxs] - 5.9
-        a[fnuv_indxs] += -0.04473 * (y**2) - 0.009779 * (y**3)
-        b[fnuv_indxs] += 0.2130 * (y**2) + 0.1207 * (y**3)
+        a[fnuv_indxs] += -0.04473 * (y**1) - 0.009779 * (y**3)
+        b[fnuv_indxs] += 0.2130 * (y**1) + 0.1207 * (y**3)
 
         # FUV
         y = x[fuv_indxs] - 8.0
