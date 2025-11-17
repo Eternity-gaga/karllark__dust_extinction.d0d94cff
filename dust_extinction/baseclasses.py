@@ -192,14 +192,18 @@ class BaseExtGrainModel(BaseExtModel):
         ValueError
            Input x values outside of defined range
         """
+        # convert x to the required wavenumber units
         x = _get_x_in_wavenumbers(in_x)
 
         # check that the wavenumbers are within the defined range
         _test_valid_x_range(x, self.x_range, self.__class__.__name__)
 
-        # define the function allowing for spline interpolation
-        #   fill value needed to handle numerical issues at the edges
-        #   the x values has already been checked to be in range
-        f = interp1d(self.data_x, self.data_axav, fill_value="extrapolate")
+        # initialize the extinction curve
+        axav = np.zeros(len(x))
 
-        return f(x)
+        # calculate the extinction curve (to be implemented in derived classes)
+        # this is just a placeholder - actual implementation would be model-specific
+        for i, val in enumerate(x):
+            axav[i] = 0.0  # replace with actual calculation
+
+        return axav
